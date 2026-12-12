@@ -72,7 +72,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iName">نام (انگریزی میں):</label><input id="iName" value="Ali"></span>
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
-      <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="2">4K</option><option value="1">1080p (ہلکی)</option></select></span>
+      <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
     </div>
     <div class="prompt" id="prompt"></div>
     <div class="row">
@@ -83,7 +83,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <button id="bShare">ویڈیو فون میں محفوظ / ٹک ٹاک پر شیئر کریں</button>
     </div>
     <div class="help">
-      <b>کچھ دبانا نہیں:</b> کیمرہ آن ہوتے ہی 5 سیکنڈ کی گنتی کے بعد ریکارڈنگ خود شروع ہوگی۔ آپ جملہ پڑھ کر رکیں گے تو اگلا جملہ خود آ جائے گا۔ آخر میں ریکارڈنگ خود بند ہو کر Downloads میں محفوظ ہو جائے گی۔<br>
+      <b>کچھ دبانا نہیں:</b> 5 سیکنڈ کی گنتی کے بعد ریکارڈنگ خود شروع ہوگی۔ آپ جملہ پڑھ کر رکیں گے تو اگلا جملہ خود آ جائے گا۔ آخر میں ریکارڈنگ خود بند ہوگی۔ Mac پر ویڈیو Downloads میں جائے گی؛ iPhone پر پیلا بٹن دبا کر "Save Video" چنیں تو Photos میں چلی جائے گی۔ اگر کوالٹی کی وجہ سے ویڈیو اٹکے تو اسٹوڈیو خود کوالٹی کم کر دیتا ہے۔<br>
       ہر جملہ پہلے انگریزی میں (نیلے میں لکھا ہے کیسے بولنا ہے)، پھر اردو مطلب۔<br>
       <span style="font-size:16px;color:#9a9385">ضرورت پڑے تو: Space = اگلا، Esc = ختم، Enter = دوبارہ</span>
       <div style="height:10px;background:#333;border-radius:5px;margin-top:8px;overflow:hidden"><div id="meter" style="height:100%;width:0;background:#FFD23F"></div></div>
@@ -110,9 +110,10 @@ const fill=s=>s.replaceAll('{NAME}',$('iName').value.trim()||'Ali').replaceAll('
 const day=()=>Math.max(1,parseInt($('iDay').value)||1);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let Q=(store.get('q')||'2')==='1'?1:2;
-function setQ(q){ Q=q; cv.width=1080*Q; cv.height=1920*Q; store.set('q',String(q)); }
+const QS=[1,4/3,2]; let Q=parseFloat(store.get('q2')||'1'); if(!QS.some(v=>Math.abs(v-Q)<.01)) Q=1;
+function setQ(q){ Q=q; cv.width=Math.round(1080*Q); cv.height=Math.round(1920*Q); store.set('q2',String(q)); const o=$('iQ'); if(o) o.value=String(q); }
 setQ(Q);
+let fpsAvg=60, lastF=performance.now();
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
 video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(video);
 let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=performance.now(), voiceOK=false;
@@ -127,7 +128,7 @@ function showPrompt(){
     p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
-$('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseInt($('iQ').value)));
+$('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
 showPrompt();
 
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
@@ -182,6 +183,7 @@ function sentence(t){
   ctx.restore();
 }
 function frame(){
+  { const nw=performance.now(), d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.95+(1000/d)*0.05; }
   const t=(performance.now()-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
   listen(); autoStep(t);
   ctx.fillStyle=Y; ctx.fillRect(0,0,1080,1920);
@@ -246,10 +248,10 @@ $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.we
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=5; const c=$('count'); c.style.display='flex'; c.textContent=n;
-  const iv=setInterval(()=>{ n--; if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+  const iv=setInterval(()=>{ n--; if(fpsAvg<26&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=60; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   const out=cv.captureStream(30); stream.getAudioTracks().forEach(tr=>out.addTrack(tr));
-  const type=pickType(); chunks=[]; rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:(Q===2?30000000:8000000)}:{});
+  const type=pickType(); chunks=[]; rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:(Q>=2?25000000:(Q>1?16000000:12000000))}:{});
   rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; rec.onstop=save; rec.start(1000); recording=true; document.body.classList.add('recmode'); showPrompt();
   $('status').textContent='● ریکارڈنگ جاری ہے'; $('status').classList.add('rec'); $('bNext').disabled=false; $('bStop').disabled=false;
 }
