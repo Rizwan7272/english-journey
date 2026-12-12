@@ -72,6 +72,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iName">نام (انگریزی میں):</label><input id="iName" value="Ali"></span>
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
+      <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="clean">صاف و روشن</option><option value="beauty">بیوٹی (نرم چہرہ)</option><option value="natural">قدرتی (کوئی فلٹر نہیں)</option></select></span>
       <span class="fld"><label for="iSp">رفتار:</label><select id="iSp"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select></span>
       <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
     </div>
@@ -112,11 +113,15 @@ const day=()=>Math.max(1,parseInt($('iDay').value)||1);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const QS=[1,4/3,2]; let Q=parseFloat(store.get('q2')||'1'); if(!QS.some(v=>Math.abs(v-Q)<.01)) Q=1;
-function setQ(q){ Q=q; cv.width=Math.round(1080*Q); cv.height=Math.round(1920*Q); store.set('q2',String(q)); const o=$('iQ'); if(o) o.value=String(q); }
+function setQ(q){ try{ UC.clear(); }catch(e){} Q=q; cv.width=Math.round(1080*Q); cv.height=Math.round(1920*Q); store.set('q2',String(q)); const o=$('iQ'); if(o) o.value=String(q); }
 setQ(Q);
-let fpsAvg=60, lastF=performance.now();
+let fpsAvg=30, lastF=performance.now(), lastDraw=0;
 const SPEEDS={fast:{w:0.18,sil:650,min:1.0,max:8},mid:{w:0.25,sil:1000,min:2,max:11},slow:{w:0.32,sil:1500,min:3,max:14}};
 let SP=SPEEDS[store.get('sp')||'fast']||SPEEDS.fast;
+let FX=store.get('fx')||'clean';
+const soft=document.createElement('canvas'), sctx=soft.getContext('2d');
+const dots=document.createElement('canvas'); dots.width=36; dots.height=36; { const g=dots.getContext('2d'); g.fillStyle='rgba(21,21,21,0.07)'; g.beginPath(); g.arc(18,18,3,0,Math.PI*2); g.fill(); }
+let dotPat=null;
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
 video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(video);
 let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=performance.now(), voiceOK=false;
@@ -131,6 +136,7 @@ function showPrompt(){
     p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
+$('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx',FX); });
 $('iSp').value=store.get('sp')||'fast'; $('iSp').addEventListener('change',()=>{ store.set('sp',$('iSp').value); SP=SPEEDS[$('iSp').value]; });
 $('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
 showPrompt();
@@ -140,14 +146,34 @@ function card(x,y,w,h,r,fillc){ ctx.fillStyle=INK; rr(x+12,y+12,w,h,r); ctx.fill
 function cam(x,y,w,h){
   if(!stream||video.readyState<2){ ctx.fillStyle='#2a2a2a'; ctx.fillRect(x,y,w,h); return; }
   const vw=video.videoWidth, vh=video.videoHeight, s=Math.max(w/vw,h/vh), sw=w/s, sh=h/s;
-  ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h); ctx.restore();
+  ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1);
+  ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h); ctx.restore();
+  if(FX!=='natural') faceFx(x,y,w,h,vw,vh,sw,sh);
 }
-function camRound(x,y,w,h,r){ ctx.save(); rr(x,y,w,h,r); ctx.clip(); cam(x,y,w,h); ctx.restore(); ctx.lineWidth=8; ctx.strokeStyle=INK; rr(x,y,w,h,r); ctx.stroke(); }
+function faceFx(x,y,w,h,vw,vh,sw,sh){
+  // soft-focus skin smoothing: blend a downscaled copy back over the face
+  const a=FX==='beauty'?0.38:0.16, k=FX==='beauty'?7:10;
+  soft.width=Math.max(8,Math.round(w/k)); soft.height=Math.max(8,Math.round(h/k));
+  sctx.setTransform(-1,0,0,1,soft.width,0); sctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,soft.width,soft.height);
+  ctx.save(); ctx.imageSmoothingQuality='high'; ctx.globalAlpha=a; ctx.drawImage(soft,x,y,w,h); ctx.globalAlpha=1;
+  // gentle brightening and warm tone
+  if(FX==='beauty'){ ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,240,230,0.09)'; ctx.fillRect(x,y,w,h); }
+  ctx.globalCompositeOperation='soft-light'; ctx.fillStyle='rgba(255,176,120,0.22)'; ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='source-over';
+  // subtle vignette to pull the eye to the face
+  const gr=ctx.createRadialGradient(x+w/2,y+h*0.45,Math.min(w,h)*0.35,x+w/2,y+h*0.45,Math.max(w,h)*0.75); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,0.22)'); ctx.fillStyle=gr; ctx.fillRect(x,y,w,h);
+  ctx.restore();
+}
+function camRound(x,y,w,h,r){ ctx.fillStyle=INK; rr(x+14,y+14,w,h,r); ctx.fill(); ctx.save(); rr(x,y,w,h,r); ctx.clip(); cam(x,y,w,h); ctx.restore(); ctx.lineWidth=8; ctx.strokeStyle=INK; rr(x,y,w,h,r); ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle='rgba(255,255,255,.55)'; rr(x+10,y+10,w-20,h-20,Math.max(4,r-10)); ctx.stroke(); }
 function ease(a){ a=Math.max(0,Math.min(1,a)); return 1-Math.pow(1-a,3); }
-function fit(font,text,maxW,size,min){ let f=size; ctx.font=font.replace('S',f); while(ctx.measureText(text).width>maxW&&f>min){ f-=2; ctx.font=font.replace('S',f);} return f; }
+const FC=new Map(), UC=new Map();
+function fit(font,text,maxW,size,min){ const k=font+'|'+text+'|'+maxW+'|'+size; if(FC.has(k)) return FC.get(k); let f=size; ctx.font=font.replace('S',f); while(ctx.measureText(text).width>maxW&&f>min){ f-=2; ctx.font=font.replace('S',f);} FC.set(k,f); return f; }
 function wrapWords(words,maxW){ const lines=[[]]; let w=0; const sp=ctx.measureText(' ').width;
   for(const wd of words){ const ww=ctx.measureText(wd).width; if(w>0&&w+sp+ww>maxW){ lines.push([]); w=0; } lines[lines.length-1].push(wd); w+=(w?sp:0)+ww; } return lines; }
-function urdu(text,x,y,font,color,align){ ctx.font=font; ctx.direction='rtl'; ctx.textAlign=align||'center'; ctx.fillStyle=color; ctx.fillText(text,x,y); ctx.direction='ltr'; }
+function urdu(text,x,y,font,color,align){ const key=text+'|'+font+'|'+color+'|'+Q; let c=UC.get(key);
+  if(!c){ if(UC.size>150) UC.clear(); const px=parseFloat((font.match(/(\d+(?:\.\d+)?)px/)||[0,40])[1]); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.font=font; ctx.direction='rtl'; const w=ctx.measureText(text).width+px; ctx.restore(); const h=px*2.8;
+    c=document.createElement('canvas'); c.width=Math.ceil(w*Q); c.height=Math.ceil(h*Q); const g=c.getContext('2d'); g.scale(Q,Q); g.font=font; g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=color; g.fillText(text,w/2,h/2); c._w=w; c._h=h; UC.set(key,c); }
+  ctx.drawImage(c,x-c._w/2,y-c._h/2,c._w,c._h); }
 const SAFE_R=940; // keep text left of TikTok/Reels side buttons; nothing important below ~1540
 function band(y,h){ ctx.fillStyle='rgba(21,21,21,.82)'; ctx.fillRect(0,y,1080,h); }
 function topBar(t){
@@ -156,12 +182,15 @@ function topBar(t){
   ctx.font='800 42px Lexend'; ctx.fillStyle=INK; ctx.textAlign='left'; ctx.fillText('Learning English',334,184);
   urdu('انگریزی سیکھنے کا سفر',334+170,228,'700 30px "Noto Naskh Arabic"',INK,'center');
   const bw=(SAFE_R-60-4*16)/5;
-  for(let i=0;i<N;i++){ ctx.fillStyle=(idx>=i+1)?INK:'rgba(21,21,21,.18)'; rr(60+i*(bw+16),272,bw,14,7); ctx.fill(); }
+  for(let i=0;i<N;i++){ ctx.fillStyle=(idx>i+1)?INK:'rgba(21,21,21,.18)'; rr(60+i*(bw+16),272,bw,14,7); ctx.fill();
+    if(idx===i+1){ const p=Math.min(1,t/2); ctx.fillStyle=BLUE; rr(60+i*(bw+16),272,Math.max(14,bw*p),14,7); ctx.fill(); } }
 }
 function sticker(){
+  const bob=Math.sin(performance.now()/450)*4; ctx.save(); ctx.translate(0,bob);
   card(78,990,560,120,28,Y);
   ctx.textBaseline='middle'; ctx.font='800 34px Lexend'; ctx.fillStyle=INK; ctx.textAlign='left'; ctx.direction='ltr'; ctx.fillText('Correct me in the comments',102,1030);
   urdu('غلطی ہو تو کمنٹ میں بتائیں',358,1078,'700 26px "Noto Naskh Arabic"',INK,'center');
+  ctx.restore();
 }
 function sentence(t){
   const L=LESSON[idx-1], en=fill(L.en), say=fill(L.say), mean=fill(L.mean);
@@ -187,10 +216,12 @@ function sentence(t){
   ctx.restore();
 }
 function frame(){
-  { const nw=performance.now(), d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.95+(1000/d)*0.05; }
+  { const nw=performance.now(); if(nw-lastDraw<31){ requestAnimationFrame(frame); return; } lastDraw=nw; const d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.9+(1000/d)*0.1; }
   const t=(performance.now()-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
   listen(); autoStep(t);
   ctx.fillStyle=Y; ctx.fillRect(0,0,1080,1920);
+  if(!dotPat) dotPat=ctx.createPattern(dots,'repeat'); ctx.fillStyle=dotPat; ctx.fillRect(0,0,1080,1920);
+  { const g=ctx.createLinearGradient(0,0,0,1920); g.addColorStop(0,'rgba(255,255,255,0.18)'); g.addColorStop(0.5,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(214,40,40,0.08)'); ctx.fillStyle=g; ctx.fillRect(0,0,1080,1920); }
   if(idx===0){
     const a=ease(t/0.6);
     ctx.save(); ctx.globalAlpha=a; ctx.translate(500,330); ctx.scale(0.8+0.2*a,0.8+0.2*a);
@@ -238,7 +269,7 @@ function autoStep(t){
 document.fonts.load('800 40px Lexend').then(()=>Promise.all([document.fonts.load('600 20px Lexend'),document.fonts.load('700 20px "Noto Naskh Arabic"'),document.fonts.load('700 20px "Noto Nastaliq Urdu"')])).finally(()=>requestAnimationFrame(frame));
 async function camOn(){
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:3840},height:{ideal:2160}},audio:{echoCancellation:true,noiseSuppression:true}});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:Q>=2?3840:1920},height:{ideal:Q>=2?2160:1080},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
     video.srcObject=stream; await video.play(); setupAudio(); autoCountdown();
     $('status').textContent='کیمرہ آن ہے'; $('bRec').disabled=false; $('bCam').disabled=true;
   }catch(e){ $('status').textContent='کیمرہ نہیں کھلا: اوپر Allow دبائیں، یا "کیمرہ آن کریں" دبائیں۔'; }
@@ -252,7 +283,7 @@ $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.we
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
-  const iv=setInterval(()=>{ n--; if(fpsAvg<26&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=60; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } else if(fpsAvg<24&&FX!=='natural'){ FX=FX==='beauty'?'clean':'natural'; $('iFx').value=FX; fpsAvg=30; $('status').textContent='فلٹر ہلکا کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   const out=cv.captureStream(30); stream.getAudioTracks().forEach(tr=>out.addTrack(tr));
   const type=pickType(); chunks=[]; rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:(Q>=2?25000000:(Q>1?16000000:12000000))}:{});
