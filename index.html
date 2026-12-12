@@ -72,6 +72,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iName">نام (انگریزی میں):</label><input id="iName" value="Ali"></span>
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
+      <span class="fld"><label for="iSp">رفتار:</label><select id="iSp"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select></span>
       <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
     </div>
     <div class="prompt" id="prompt"></div>
@@ -83,7 +84,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <button id="bShare">ویڈیو فون میں محفوظ / ٹک ٹاک پر شیئر کریں</button>
     </div>
     <div class="help">
-      <b>کچھ دبانا نہیں:</b> 5 سیکنڈ کی گنتی کے بعد ریکارڈنگ خود شروع ہوگی۔ آپ جملہ پڑھ کر رکیں گے تو اگلا جملہ خود آ جائے گا۔ آخر میں ریکارڈنگ خود بند ہوگی۔ Mac پر ویڈیو Downloads میں جائے گی؛ iPhone پر پیلا بٹن دبا کر "Save Video" چنیں تو Photos میں چلی جائے گی۔ اگر کوالٹی کی وجہ سے ویڈیو اٹکے تو اسٹوڈیو خود کوالٹی کم کر دیتا ہے۔<br>
+      <b>کچھ دبانا نہیں:</b> 3 سیکنڈ کی گنتی کے بعد ریکارڈنگ خود شروع ہوگی۔ آپ جملہ پڑھ کر رکیں گے تو اگلا جملہ خود آ جائے گا۔ آخر میں ریکارڈنگ خود بند ہوگی۔ Mac پر ویڈیو Downloads میں جائے گی؛ iPhone پر پیلا بٹن دبا کر "Save Video" چنیں تو Photos میں چلی جائے گی۔ اگر کوالٹی کی وجہ سے ویڈیو اٹکے تو اسٹوڈیو خود کوالٹی کم کر دیتا ہے۔<br>
       ہر جملہ پہلے انگریزی میں (نیلے میں لکھا ہے کیسے بولنا ہے)، پھر اردو مطلب۔<br>
       <span style="font-size:16px;color:#9a9385">ضرورت پڑے تو: Space = اگلا، Esc = ختم، Enter = دوبارہ</span>
       <div style="height:10px;background:#333;border-radius:5px;margin-top:8px;overflow:hidden"><div id="meter" style="height:100%;width:0;background:#FFD23F"></div></div>
@@ -91,7 +92,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
     </div>
   </div>
 </div>
-<div class="count" id="count">5</div>
+<div class="count" id="count">3</div>
 <button id="bGo" class="go">▶ شروع کریں</button>
 <script>
 {
@@ -114,6 +115,8 @@ const QS=[1,4/3,2]; let Q=parseFloat(store.get('q2')||'1'); if(!QS.some(v=>Math.
 function setQ(q){ Q=q; cv.width=Math.round(1080*Q); cv.height=Math.round(1920*Q); store.set('q2',String(q)); const o=$('iQ'); if(o) o.value=String(q); }
 setQ(Q);
 let fpsAvg=60, lastF=performance.now();
+const SPEEDS={fast:{w:0.18,sil:650,min:1.0,max:8},mid:{w:0.25,sil:1000,min:2,max:11},slow:{w:0.32,sil:1500,min:3,max:14}};
+let SP=SPEEDS[store.get('sp')||'fast']||SPEEDS.fast;
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
 video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(video);
 let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=performance.now(), voiceOK=false;
@@ -128,6 +131,7 @@ function showPrompt(){
     p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
+$('iSp').value=store.get('sp')||'fast'; $('iSp').addEventListener('change',()=>{ store.set('sp',$('iSp').value); SP=SPEEDS[$('iSp').value]; });
 $('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
 showPrompt();
 
@@ -169,13 +173,13 @@ function sentence(t){
   ctx.fillStyle=INK; ctx.font='600 28px Lexend'; ctx.textAlign='left'; ctx.fillText('Sentence '+idx+' of '+N,X+118,Yc+66);
   let size=84; ctx.font='800 '+size+'px Lexend'; let words=en.split(' '), lines=wrapWords(words,W-90);
   while(lines.length>2&&size>56){ size-=4; ctx.font='800 '+size+'px Lexend'; lines=wrapWords(words,W-90); }
-  const lh=size*1.18; let shown=Math.floor(t/0.32)+1, k=0; let yy=Yc+150+lh/2;
+  const lh=size*1.18; let shown=Math.floor(t/SP.w)+1, k=0; let yy=Yc+150+lh/2;
   ctx.textAlign='left'; ctx.textBaseline='middle';
   for(const line of lines){ let xx=X+45; for(const wd of line){ k++; const ww=ctx.measureText(wd).width;
-      if(k<=shown){ const wa=ease((t-(k-1)*0.32)/0.25); ctx.save(); ctx.globalAlpha=a*wa; ctx.translate(xx+ww/2,yy); ctx.scale(0.7+0.3*wa,0.7+0.3*wa);
-        ctx.fillStyle=(k===shown&&t<words.length*0.32+0.3)?BLUE:INK; ctx.fillText(wd,-ww/2,0); ctx.restore(); }
+      if(k<=shown){ const wa=ease((t-(k-1)*SP.w)/0.22); ctx.save(); ctx.globalAlpha=a*wa; ctx.translate(xx+ww/2,yy); ctx.scale(0.7+0.3*wa,0.7+0.3*wa);
+        ctx.fillStyle=(k===shown&&t<words.length*SP.w+0.3)?BLUE:INK; ctx.fillText(wd,-ww/2,0); ctx.restore(); }
       xx+=ww+ctx.measureText(' ').width; } yy+=lh; }
-  const b=ease((t-words.length*0.32-0.2)/0.4); ctx.globalAlpha=a*b;
+  const b=ease((t-words.length*SP.w-0.1)/0.3); ctx.globalAlpha=a*b;
   const base=Yc+150+2*lh+10;
   ctx.fillStyle=Y; rr(X+45,base,W-90,10,5); ctx.fill();
   const sf=fit('700 Spx "Noto Naskh Arabic"',say,W-120,50,30); urdu(say,X+W/2,base+80,'700 '+sf+'px "Noto Naskh Arabic"',BLUE,'center');
@@ -221,14 +225,14 @@ function listen(){
   const m=$('meter'); if(m) m.style.width=Math.min(100,level/thr*50)+'%';
 }
 function limits(){
-  if(idx===0) return [2.5,9];
-  if(idx===LAST) return [3,9];
-  const w=fill(LESSON[idx-1].en).split(' ').length; return [w*0.32+3, w*0.32+14];
+  if(idx===0) return [SP.min+1,SP.max-2];
+  if(idx===LAST) return [SP.min+1.5,SP.max-2];
+  const w=fill(LESSON[idx-1].en).split(' ').length; return [w*SP.w+SP.min, w*SP.w+SP.max];
 }
 function autoStep(t){
   if(!recording) return;
   const [mn,mx]=limits(); let go=false;
-  if(voiceOK) go=(t>mn&&spoke>700&&silent>1500)||t>mx; else go=t>(idx===0||idx===LAST?6:mx-5);
+  if(voiceOK) go=(t>mn&&spoke>500&&silent>SP.sil)||t>mx; else go=t>(idx===0||idx===LAST?SP.max-3:mx-SP.max*0.4);
   if(go){ if(idx===LAST){ recording=false; rec.stop(); } else next(); }
 }
 document.fonts.load('800 40px Lexend').then(()=>Promise.all([document.fonts.load('600 20px Lexend'),document.fonts.load('700 20px "Noto Naskh Arabic"'),document.fonts.load('700 20px "Noto Nastaliq Urdu"')])).finally(()=>requestAnimationFrame(frame));
@@ -247,7 +251,7 @@ else window.addEventListener('load',camOn);
 $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac) ac.resume().catch(()=>{}); $('bGo').style.display='none'; wake(); if(ac) ac.resume().catch(()=>{}); if(!stream) await camOn(); else autoCountdown(); if(ac) ac.resume().catch(()=>{}); };
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
-$('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=5; const c=$('count'); c.style.display='flex'; c.textContent=n;
+$('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
   const iv=setInterval(()=>{ n--; if(fpsAvg<26&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=60; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   const out=cv.captureStream(30); stream.getAudioTracks().forEach(tr=>out.addTrack(tr));
