@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#151515">
+<title>English Journey اسٹوڈیو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Noto+Naskh+Arabic:wght@700&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151515;color:#FFF8E1;font-family:'Noto Naskh Arabic',serif;font-weight:700}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;padding:18px;max-width:1520px;margin:0 auto;align-items:flex-start}
+.left{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;align-items:center}
+canvas{height:min(88vh,920px);aspect-ratio:9/16;background:#000;border-radius:10px}
+.right{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px;color:#FFD23F}
+.status{font-size:20px;padding:8px 14px;border-radius:6px;background:#2a2a2a}
+.status.rec{background:#D62828}
+.prompt{background:#FFF8E1;color:#151515;border-radius:14px;padding:22px 28px;min-height:360px;display:flex;flex-direction:column;gap:10px}
+.prompt .lbl{font-size:20px;color:#2B59C3}
+.prompt .en{font-family:Lexend,sans-serif;font-weight:800;font-size:52px;line-height:1.25;direction:ltr;text-align:left}
+.prompt .say{font-size:40px;line-height:1.8;color:#2B59C3}
+.prompt .mean{font-family:'Noto Nastaliq Urdu',serif;font-size:36px;line-height:2.1}
+.prompt .big{font-size:38px;line-height:1.9}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label{font-size:20px}
+input{font-family:Lexend,sans-serif;font-weight:600;font-size:22px;padding:10px 12px;border-radius:8px;border:2px solid #FFD23F;background:#222;color:#fff;width:200px;direction:ltr}
+input.n{width:90px}
+button{font-family:inherit;font-weight:700;font-size:22px;padding:14px 24px;border-radius:10px;border:0;cursor:pointer;min-height:56px}
+button:disabled{opacity:.35;cursor:default}
+.b1{background:#FFF8E1;color:#151515}.b2{background:#D62828;color:#fff}.b3{background:#2B59C3;color:#fff}
+.help{font-size:18px;color:#cfc8ba;line-height:1.8}
+.count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:220px;background:rgba(0,0,0,.55);pointer-events:none;font-family:Lexend,sans-serif}
+a.dl{color:#FFD23F}
+select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:2px solid #FFD23F;background:#222;color:#fff}
+.fld{display:inline-flex;align-items:center;gap:8px}
+.go{white-space:nowrap;display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;background:#FFD23F;color:#151515;font-size:30px;padding:18px 40px;border-radius:40px;box-shadow:0 6px 0 #000}
+#bShare{display:none;background:#FFD23F;color:#151515}
+@media (max-width:820px){
+  .wrap{flex-direction:column;padding:10px;gap:10px}
+  .right{order:-1;flex:none;width:100%}
+  .left{width:100%}
+  canvas{height:auto;width:46vw;max-width:260px}
+  h1{font-size:20px}
+  .prompt{min-height:0;padding:14px 16px}
+  .prompt .en{font-size:34px}.prompt .say{font-size:28px}.prompt .mean{font-size:26px}.prompt .big{font-size:24px}
+  input{width:140px;font-size:18px}
+  button{font-size:18px;padding:10px 16px;min-height:48px}
+  .help{font-size:15px}
+  .left{position:fixed;left:8px;bottom:90px;width:auto;z-index:4}
+  canvas{width:96px;max-width:96px;border:2px solid #FFD23F}
+  .left .status{font-size:12px;padding:4px 6px}
+  body.recmode #setup, body.recmode h1, body.recmode .help{display:none}
+  body.recmode .prompt{min-height:70vh}
+  body.recmode .prompt .en{font-size:44px}
+  body.recmode .prompt .say{font-size:34px}
+  body.recmode .prompt .mean{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <canvas id="cv" width="2160" height="3840" aria-label="ویڈیو کا پیش منظر"></canvas>
+    <span class="status" id="status">کیمرہ آن ہو رہا ہے…</span>
+  </div>
+  <div class="right">
+    <h1>English Journey اسٹوڈیو</h1>
+    <div class="row" id="setup">
+      <span class="fld"><label for="iName">نام (انگریزی میں):</label><input id="iName" value="Ali"></span>
+      <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
+      <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
+      <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="2">4K</option><option value="1">1080p (ہلکی)</option></select></span>
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <div class="row">
+      <button class="b1" id="bCam">کیمرہ آن کریں</button>
+      <button class="b2" id="bRec" disabled>دوبارہ ریکارڈ (Enter)</button>
+      <button class="b3" id="bNext" disabled>اگلا (Space) ←</button>
+      <button class="b1" id="bStop" disabled>■ ختم (Esc)</button>
+      <button id="bShare">ویڈیو فون میں محفوظ / ٹک ٹاک پر شیئر کریں</button>
+    </div>
+    <div class="help">
+      <b>کچھ دبانا نہیں:</b> کیمرہ آن ہوتے ہی 5 سیکنڈ کی گنتی کے بعد ریکارڈنگ خود شروع ہوگی۔ آپ جملہ پڑھ کر رکیں گے تو اگلا جملہ خود آ جائے گا۔ آخر میں ریکارڈنگ خود بند ہو کر Downloads میں محفوظ ہو جائے گی۔<br>
+      ہر جملہ پہلے انگریزی میں (نیلے میں لکھا ہے کیسے بولنا ہے)، پھر اردو مطلب۔<br>
+      <span style="font-size:16px;color:#9a9385">ضرورت پڑے تو: Space = اگلا، Esc = ختم، Enter = دوبارہ</span>
+      <div style="height:10px;background:#333;border-radius:5px;margin-top:8px;overflow:hidden"><div id="meter" style="height:100%;width:0;background:#FFD23F"></div></div>
+      <div id="dlbox"></div>
+    </div>
+  </div>
+</div>
+<div class="count" id="count">5</div>
+<button id="bGo" class="go">▶ شروع کریں</button>
+<script>
+{
+const $=id=>document.getElementById(id);
+const Y='#FFD23F', INK='#151515', BLUE='#2B59C3', RED='#D62828', CREAM='#FFF8E1';
+// Lesson: {en, say (Urdu-script pronunciation), mean (Urdu meaning)}; {NAME} and {CITY} are filled from the inputs
+const LESSON=[
+ {en:"Hello everyone!", say:"ہیلو ایوری وَن!", mean:"سب کو سلام!"},
+ {en:"My name is {NAME}.", say:"مائی نیم اِز {NAME}", mean:"میرا نام {NAME} ہے۔"},
+ {en:"I am from {CITY}.", say:"آئی ایم فرام {CITY}", mean:"میں {CITY} سے ہوں۔"},
+ {en:"I am learning English.", say:"آئی ایم لَرننگ اِنگلش", mean:"میں انگریزی سیکھ رہا ہوں۔"},
+ {en:"Please correct me in the comments.", say:"پلیز کَریکٹ می اِن دی کومنٹس", mean:"مہربانی کر کے کمنٹس میں میری غلطی ٹھیک کریں۔"}
+];
+const N=LESSON.length, LAST=N+1; // 0 intro, 1..N sentences, N+1 outro
+const fill=s=>s.replaceAll('{NAME}',$('iName').value.trim()||'Ali').replaceAll('{CITY}',$('iCity').value.trim()||'Pakistan');
+const day=()=>Math.max(1,parseInt($('iDay').value)||1);
+const cv=$('cv'), ctx=cv.getContext('2d');
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let Q=(store.get('q')||'2')==='1'?1:2;
+function setQ(q){ Q=q; cv.width=1080*Q; cv.height=1920*Q; store.set('q',String(q)); }
+setQ(Q);
+const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
+video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(video);
+let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=performance.now(), voiceOK=false;
+let stream=null, idx=0, rec=null, chunks=[], recording=false, t0=performance.now();
+
+function showPrompt(){
+  t0=performance.now(); spoke=0; silent=0;
+  const p=$('prompt');
+  if(idx===0) p.innerHTML='<span class="lbl">شروع (1/'+(N+2)+')</span><div class="big">کیمرے کی طرف دیکھ کر مسکرائیں اور کہیں:</div><div class="en">Day '+day()+' of learning English!</div><div class="say">ڈے '+day()+' آف لَرننگ اِنگلش!</div>';
+  else if(idx===LAST) p.innerHTML='<span class="lbl">اختتام</span><div class="en">See you tomorrow!</div><div class="say">سی یو ٹومارو!</div><div class="mean">کل ملتے ہیں! (پھر کہیں: فالو کریں اور کمنٹ میں غلطی بتائیں)</div>';
+  else { const L=LESSON[idx-1]; p.innerHTML='<span class="lbl">جملہ '+idx+' / '+N+' — پہلے انگریزی، پھر اردو</span><div class="en"></div><div class="say"></div><div class="mean"></div>';
+    p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
+}
+['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
+$('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseInt($('iQ').value)));
+showPrompt();
+
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function card(x,y,w,h,r,fillc){ ctx.fillStyle=INK; rr(x+12,y+12,w,h,r); ctx.fill(); ctx.fillStyle=fillc; rr(x,y,w,h,r); ctx.fill(); ctx.lineWidth=6; ctx.strokeStyle=INK; rr(x,y,w,h,r); ctx.stroke(); }
+function cam(x,y,w,h){
+  if(!stream||video.readyState<2){ ctx.fillStyle='#2a2a2a'; ctx.fillRect(x,y,w,h); return; }
+  const vw=video.videoWidth, vh=video.videoHeight, s=Math.max(w/vw,h/vh), sw=w/s, sh=h/s;
+  ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h); ctx.restore();
+}
+function camRound(x,y,w,h,r){ ctx.save(); rr(x,y,w,h,r); ctx.clip(); cam(x,y,w,h); ctx.restore(); ctx.lineWidth=8; ctx.strokeStyle=INK; rr(x,y,w,h,r); ctx.stroke(); }
+function ease(a){ a=Math.max(0,Math.min(1,a)); return 1-Math.pow(1-a,3); }
+function fit(font,text,maxW,size,min){ let f=size; ctx.font=font.replace('S',f); while(ctx.measureText(text).width>maxW&&f>min){ f-=2; ctx.font=font.replace('S',f);} return f; }
+function wrapWords(words,maxW){ const lines=[[]]; let w=0; const sp=ctx.measureText(' ').width;
+  for(const wd of words){ const ww=ctx.measureText(wd).width; if(w>0&&w+sp+ww>maxW){ lines.push([]); w=0; } lines[lines.length-1].push(wd); w+=(w?sp:0)+ww; } return lines; }
+function urdu(text,x,y,font,color,align){ ctx.font=font; ctx.direction='rtl'; ctx.textAlign=align||'center'; ctx.fillStyle=color; ctx.fillText(text,x,y); ctx.direction='ltr'; }
+const SAFE_R=940; // keep text left of TikTok/Reels side buttons; nothing important below ~1540
+function band(y,h){ ctx.fillStyle='rgba(21,21,21,.82)'; ctx.fillRect(0,y,1080,h); }
+function topBar(t){
+  ctx.fillStyle=INK; rr(60,150,250,96,48); ctx.fill();
+  ctx.font='800 54px Lexend'; ctx.fillStyle=Y; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.direction='ltr'; ctx.fillText('DAY '+day(),185,200);
+  ctx.font='800 42px Lexend'; ctx.fillStyle=INK; ctx.textAlign='left'; ctx.fillText('Learning English',334,184);
+  urdu('انگریزی سیکھنے کا سفر',334+170,228,'700 30px "Noto Naskh Arabic"',INK,'center');
+  const bw=(SAFE_R-60-4*16)/5;
+  for(let i=0;i<N;i++){ ctx.fillStyle=(idx>=i+1)?INK:'rgba(21,21,21,.18)'; rr(60+i*(bw+16),272,bw,14,7); ctx.fill(); }
+}
+function sticker(){
+  card(78,990,560,120,28,Y);
+  ctx.textBaseline='middle'; ctx.font='800 34px Lexend'; ctx.fillStyle=INK; ctx.textAlign='left'; ctx.direction='ltr'; ctx.fillText('Correct me in the comments',102,1030);
+  urdu('غلطی ہو تو کمنٹ میں بتائیں',358,1078,'700 26px "Noto Naskh Arabic"',INK,'center');
+}
+function sentence(t){
+  const L=LESSON[idx-1], en=fill(L.en), say=fill(L.say), mean=fill(L.mean);
+  const a=ease(t/0.45); const X=60, Yc=320, W=SAFE_R-60, H=610;
+  ctx.save(); ctx.globalAlpha=a; ctx.translate(0,(1-a)*60);
+  card(X,Yc,W,H,36,CREAM);
+  ctx.fillStyle=BLUE; ctx.beginPath(); ctx.arc(X+66,Yc+64,36,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='800 38px Lexend'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(idx),X+66,Yc+66);
+  ctx.fillStyle=INK; ctx.font='600 28px Lexend'; ctx.textAlign='left'; ctx.fillText('Sentence '+idx+' of '+N,X+118,Yc+66);
+  let size=84; ctx.font='800 '+size+'px Lexend'; let words=en.split(' '), lines=wrapWords(words,W-90);
+  while(lines.length>2&&size>56){ size-=4; ctx.font='800 '+size+'px Lexend'; lines=wrapWords(words,W-90); }
+  const lh=size*1.18; let shown=Math.floor(t/0.32)+1, k=0; let yy=Yc+150+lh/2;
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  for(const line of lines){ let xx=X+45; for(const wd of line){ k++; const ww=ctx.measureText(wd).width;
+      if(k<=shown){ const wa=ease((t-(k-1)*0.32)/0.25); ctx.save(); ctx.globalAlpha=a*wa; ctx.translate(xx+ww/2,yy); ctx.scale(0.7+0.3*wa,0.7+0.3*wa);
+        ctx.fillStyle=(k===shown&&t<words.length*0.32+0.3)?BLUE:INK; ctx.fillText(wd,-ww/2,0); ctx.restore(); }
+      xx+=ww+ctx.measureText(' ').width; } yy+=lh; }
+  const b=ease((t-words.length*0.32-0.2)/0.4); ctx.globalAlpha=a*b;
+  const base=Yc+150+2*lh+10;
+  ctx.fillStyle=Y; rr(X+45,base,W-90,10,5); ctx.fill();
+  const sf=fit('700 Spx "Noto Naskh Arabic"',say,W-120,50,30); urdu(say,X+W/2,base+80,'700 '+sf+'px "Noto Naskh Arabic"',BLUE,'center');
+  const mf=fit('700 Spx "Noto Nastaliq Urdu"',mean,W-120,48,28); urdu(mean,X+W/2,base+185,'700 '+mf+'px "Noto Nastaliq Urdu"',INK,'center');
+  ctx.restore();
+}
+function frame(){
+  const t=(performance.now()-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
+  listen(); autoStep(t);
+  ctx.fillStyle=Y; ctx.fillRect(0,0,1080,1920);
+  if(idx===0){
+    const a=ease(t/0.6);
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(500,330); ctx.scale(0.8+0.2*a,0.8+0.2*a);
+    ctx.fillStyle=INK; ctx.font='800 220px Lexend'; ctx.textAlign='center'; ctx.direction='ltr'; ctx.fillText('DAY '+day(),0,0); ctx.restore();
+    ctx.globalAlpha=a; ctx.fillStyle=INK; ctx.font='800 68px Lexend'; ctx.textAlign='center'; ctx.fillText('of learning English',500,490);
+    ctx.fillStyle=RED; rr(330,545,340,80,16); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='800 52px Lexend'; ctx.fillText('from ZERO',500,587);
+    urdu('صفر سے انگریزی — روزانہ ایک ویڈیو',500,690,'700 42px "Noto Naskh Arabic"',INK,'center'); ctx.globalAlpha=1;
+    camRound(110,760,800,1000,60);
+  } else if(idx===LAST){
+    const a=ease(t/0.6); ctx.globalAlpha=a;
+    ctx.fillStyle=INK; ctx.font='800 120px Lexend'; ctx.textAlign='center'; ctx.direction='ltr'; ctx.fillText('DAY '+day(),470,230);
+    ctx.font='800 76px Lexend'; ctx.fillText('complete!',440,345);
+    ctx.strokeStyle=BLUE; ctx.lineWidth=18; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(680,335); ctx.lineTo(720,375); ctx.lineTo(800,285); ctx.stroke();
+    card(90,420,820,170,30,CREAM); ctx.fillStyle=INK; ctx.font='800 56px Lexend'; ctx.textAlign='center'; ctx.fillText('Follow for Day '+(day()+1),500,478);
+    urdu('کل اگلا سبق — فالو ضرور کریں',500,545,'700 36px "Noto Naskh Arabic"',BLUE,'center'); ctx.globalAlpha=1;
+    camRound(110,650,800,1050,60);
+  } else {
+    topBar(t); sentence(t);
+    camRound(48,960,984,800,44); sticker();
+  }
+  requestAnimationFrame(frame);
+}
+// ---- voice-driven auto advance ----
+function setupAudio(){ try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaStreamSource(stream); an=ac.createAnalyser(); an.fftSize=1024; src.connect(an); abuf=new Float32Array(an.fftSize); ac.resume().catch(()=>{}); }catch(e){ an=null; } }
+['click','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{ if(ac&&ac.state!=='running') ac.resume().catch(()=>{}); }));
+function listen(){
+  const now=performance.now(), dt=now-lastT; lastT=now;
+  if(!an||!ac||ac.state!=='running'){ voiceOK=false; return; }
+  voiceOK=true; an.getFloatTimeDomainData(abuf); let s=0; for(let i=0;i<abuf.length;i++) s+=abuf[i]*abuf[i]; level=Math.sqrt(s/abuf.length);
+  const thr=Math.max(0.012,noise*3);
+  if(level>thr){ spoke+=dt; silent=0; } else { silent+=dt; noise=noise*0.995+level*0.005; }
+  const m=$('meter'); if(m) m.style.width=Math.min(100,level/thr*50)+'%';
+}
+function limits(){
+  if(idx===0) return [2.5,9];
+  if(idx===LAST) return [3,9];
+  const w=fill(LESSON[idx-1].en).split(' ').length; return [w*0.32+3, w*0.32+14];
+}
+function autoStep(t){
+  if(!recording) return;
+  const [mn,mx]=limits(); let go=false;
+  if(voiceOK) go=(t>mn&&spoke>700&&silent>1500)||t>mx; else go=t>(idx===0||idx===LAST?6:mx-5);
+  if(go){ if(idx===LAST){ recording=false; rec.stop(); } else next(); }
+}
+document.fonts.load('800 40px Lexend').then(()=>Promise.all([document.fonts.load('600 20px Lexend'),document.fonts.load('700 20px "Noto Naskh Arabic"'),document.fonts.load('700 20px "Noto Nastaliq Urdu"')])).finally(()=>requestAnimationFrame(frame));
+async function camOn(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:3840},height:{ideal:2160}},audio:{echoCancellation:true,noiseSuppression:true}});
+    video.srcObject=stream; await video.play(); setupAudio(); autoCountdown();
+    $('status').textContent='کیمرہ آن ہے'; $('bRec').disabled=false; $('bCam').disabled=true;
+  }catch(e){ $('status').textContent='کیمرہ نہیں کھلا: اوپر Allow دبائیں، یا "کیمرہ آن کریں" دبائیں۔'; }
+}
+const touch=matchMedia('(pointer:coarse)').matches;
+let wl=null; async function wake(){ try{ wl=await navigator.wakeLock.request('screen'); }catch(e){} }
+$('bCam').onclick=camOn;
+if(touch){ $('bGo').style.display='block'; $('status').textContent='نیچے "شروع کریں" دبائیں'; }
+else window.addEventListener('load',camOn);
+$('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac) ac.resume().catch(()=>{}); $('bGo').style.display='none'; wake(); if(ac) ac.resume().catch(()=>{}); if(!stream) await camOn(); else autoCountdown(); if(ac) ac.resume().catch(()=>{}); };
+function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
+function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
+$('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=5; const c=$('count'); c.style.display='flex'; c.textContent=n;
+  const iv=setInterval(()=>{ n--; if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+function startRec(){
+  const out=cv.captureStream(30); stream.getAudioTracks().forEach(tr=>out.addTrack(tr));
+  const type=pickType(); chunks=[]; rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:(Q===2?30000000:8000000)}:{});
+  rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; rec.onstop=save; rec.start(1000); recording=true; document.body.classList.add('recmode'); showPrompt();
+  $('status').textContent='● ریکارڈنگ جاری ہے'; $('status').classList.add('rec'); $('bNext').disabled=false; $('bStop').disabled=false;
+}
+function next(){ if(recording&&idx<LAST){ idx++; showPrompt(); } }
+$('bNext').onclick=next;
+$('bStop').onclick=()=>{ if(rec&&recording){ recording=false; rec.stop(); } };
+document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+  if(e.code==='Space'&&recording){ e.preventDefault(); next(); }
+  else if(e.code==='Enter'&&!recording&&!$('bRec').disabled){ e.preventDefault(); $('bRec').click(); }
+  else if(e.code==='Escape'&&recording){ $('bStop').click(); } });
+let lastFile=null;
+$('bShare').onclick=async()=>{ try{ await navigator.share({files:[lastFile]}); }catch(e){} };
+function save(){
+  document.body.classList.remove('recmode');
+  const type=rec.mimeType||'video/webm', ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type}), url=URL.createObjectURL(blob);
+  const name='english_day'+day()+'_'+Date.now()+'.'+ext; lastFile=new File([blob],name,{type});
+  if(touch&&navigator.canShare&&navigator.canShare({files:[lastFile]})){ $('bShare').style.display='inline-block'; }
+  else { const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); }
+  $('dlbox').innerHTML=''; const p=document.createElement('p'); p.textContent=touch?'ویڈیو تیار ہے! اوپر والا پیلا بٹن دبائیں اور "Save Video" چنیں، یا سیدھا TikTok چنیں۔':'ویڈیو محفوظ ہو گئی: '+name+' (Downloads فولڈر)'; $('dlbox').appendChild(p);
+  $('status').textContent='ریکارڈنگ مکمل'; $('status').classList.remove('rec'); $('bNext').disabled=true; $('bStop').disabled=true; $('bRec').disabled=false; $('bRec').textContent='دوبارہ ریکارڈ کریں (Enter)'; if(touch){ $('bGo').textContent='↻ دوبارہ ریکارڈ کریں'; $('bGo').style.display='block'; }
+}
+}
+</script>
+</body>
+</html>
