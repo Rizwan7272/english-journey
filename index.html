@@ -218,8 +218,10 @@ function sentence(t){
   const mf=fit('700 Spx "Noto Nastaliq Urdu"',mean,W-120,48,28); urdu(mean,X+W/2,base+185,'700 '+mf+'px "Noto Nastaliq Urdu"',INK,'center');
   ctx.restore();
 }
+// draw in step with the camera's own frames (smooth when the phone moves); fall back to the screen refresh
+function sched(){ if(stream&&video.requestVideoFrameCallback&&!video.paused) video.requestVideoFrameCallback(()=>frame()); else requestAnimationFrame(frame); }
 function frame(){
-  { const nw=performance.now(); if(nw-lastDraw<31){ requestAnimationFrame(frame); return; } lastDraw=nw; const d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.9+(1000/d)*0.1; }
+  { const nw=performance.now(); if(nw-lastDraw<28){ sched(); return; } lastDraw=nw; const d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.9+(1000/d)*0.1; }
   const t=(performance.now()-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
   listen(); autoStep(t);
   ctx.fillStyle=Y; ctx.fillRect(0,0,1080,1920);
@@ -246,7 +248,7 @@ function frame(){
     camRound(48,960,984,800,44); sticker();
   }
   if(capTrack&&recording) capTrack.requestFrame();
-  requestAnimationFrame(frame);
+  sched();
 }
 // ---- voice-driven auto advance ----
 function setupAudio(){ try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaStreamSource(stream); an=ac.createAnalyser(); an.fftSize=1024; src.connect(an); abuf=new Float32Array(an.fftSize); ac.resume().catch(()=>{}); }catch(e){ an=null; } }
