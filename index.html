@@ -112,7 +112,7 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 const QS=[1,4/3,2]; let Q=parseFloat(store.get('q2')||'1'); if(!QS.some(v=>Math.abs(v-Q)<.01)) Q=1;
 function setQ(q){ try{ UC.clear(); }catch(e){} Q=q; cv.width=Math.round(1080*Q); cv.height=Math.round(1920*Q); store.set('q2',String(q)); const o=$('iQ'); if(o) o.value=String(q); }
 setQ(Q);
-let fpsAvg=30, lastF=performance.now(), lastDraw=0;
+let fpsAvg=30, lastF=performance.now(), lastDraw=0, drawMs=0;
 const SPEEDS={fast:{w:0.18,sil:650,min:1.0,max:8},mid:{w:0.25,sil:1000,min:2,max:11},slow:{w:0.32,sil:1500,min:3,max:14}};
 let SP=SPEEDS[store.get('sp')||'fast']||SPEEDS.fast;
 let FX=store.get('fx3')||'natural';
@@ -261,7 +261,7 @@ function sentence(t){
 function sched(){ if(stream&&video.requestVideoFrameCallback&&!video.paused) video.requestVideoFrameCallback(()=>frame()); else requestAnimationFrame(frame); }
 function frame(){
   { const nw=performance.now(); if(nw-lastDraw<28){ sched(); return; } lastDraw=nw; const d=nw-lastF; lastF=nw; if(d<500) fpsAvg=fpsAvg*0.9+(1000/d)*0.1; }
-  const t=(performance.now()-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
+  const ds=performance.now(); const t=(ds-t0)/1000; ctx.setTransform(Q,0,0,Q,0,0); ctx.textBaseline='middle';
   listen(); autoStep(t);
   ctx.fillStyle=Y; ctx.fillRect(0,0,1080,1920);
   if(!dotPat) dotPat=ctx.createPattern(dots,'repeat'); ctx.fillStyle=dotPat; ctx.fillRect(0,0,1080,1920);
@@ -286,6 +286,7 @@ function frame(){
     topBar(t); sentence(t);
     camRound(48,960,984,800,44); sticker();
   }
+  drawMs=drawMs*0.9+(performance.now()-ds)*0.1;
   if(capTrack&&recording) capTrack.requestFrame();
   sched();
 }
@@ -328,7 +329,7 @@ $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.we
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
-  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+  const iv=setInterval(()=>{ n--; if(drawMs>26&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); drawMs=0; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   let out=cv.captureStream(0); capTrack=out.getVideoTracks()[0];
   if(!capTrack||typeof capTrack.requestFrame!=='function'){ out=cv.captureStream(30); capTrack=null; }
