@@ -72,6 +72,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iName">نام (انگریزی میں):</label><input id="iName" value="Ali"></span>
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
+      <span class="fld"><label for="iAv">ہونٹ اور آواز:</label><input id="iAv" type="range" min="0" max="400" step="20" style="width:140px;padding:0"><span id="avv" style="font-size:16px;min-width:70px"></span></span>
       <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="clean">صاف و روشن</option><option value="beauty">بیوٹی (نرم چہرہ)</option><option value="natural">قدرتی (کوئی فلٹر نہیں)</option></select></span>
       <span class="fld"><label for="iSp">رفتار:</label><select id="iSp"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select></span>
       <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
@@ -123,7 +124,8 @@ const soft=document.createElement('canvas'), sctx=soft.getContext('2d');
 const dots=document.createElement('canvas'); dots.width=36; dots.height=36; { const g=dots.getContext('2d'); g.fillStyle='rgba(21,21,21,0.07)'; g.beginPath(); g.arc(18,18,3,0,Math.PI*2); g.fill(); }
 let dotPat=null;
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
-video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(video);
+video.style.cssText='position:fixed;width:4px;height:4px;opacity:1;pointer-events:none;left:0;top:0;z-index:-1'; document.body.appendChild(video);
+let capTrack=null, AV=parseInt(store.get('av')||'160');
 let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=performance.now(), voiceOK=false;
 let stream=null, idx=0, rec=null, chunks=[], recording=false, t0=performance.now();
 
@@ -136,6 +138,7 @@ function showPrompt(){
     p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
+const avShow=()=>{ $('avv').textContent='آواز '+AV+' ms پیچھے'; }; $('iAv').value=AV; avShow(); $('iAv').addEventListener('input',()=>{ AV=parseInt($('iAv').value); store.set('av',String(AV)); avShow(); });
 $('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx',FX); });
 $('iSp').value=store.get('sp')||'fast'; $('iSp').addEventListener('change',()=>{ store.set('sp',$('iSp').value); SP=SPEEDS[$('iSp').value]; });
 $('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
@@ -242,6 +245,7 @@ function frame(){
     topBar(t); sentence(t);
     camRound(48,960,984,800,44); sticker();
   }
+  if(capTrack&&recording) capTrack.requestFrame();
   requestAnimationFrame(frame);
 }
 // ---- voice-driven auto advance ----
@@ -285,7 +289,12 @@ function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },9
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
   const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } else if(fpsAvg<24&&FX!=='natural'){ FX=FX==='beauty'?'clean':'natural'; $('iFx').value=FX; fpsAvg=30; $('status').textContent='فلٹر ہلکا کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
-  const out=cv.captureStream(30); stream.getAudioTracks().forEach(tr=>out.addTrack(tr));
+  let out=cv.captureStream(0); capTrack=out.getVideoTracks()[0];
+  if(!capTrack||typeof capTrack.requestFrame!=='function'){ out=cv.captureStream(30); capTrack=null; }
+  // delay the microphone so the voice lines up with the (slightly later) camera picture
+  let aTracks=stream.getAudioTracks();
+  try{ if(ac){ ac.resume().catch(()=>{}); const src=ac.createMediaStreamSource(stream), dl=ac.createDelay(1.0), dest=ac.createMediaStreamDestination(); dl.delayTime.value=AV/1000; src.connect(dl); dl.connect(dest); aTracks=dest.stream.getAudioTracks(); } }catch(e){}
+  aTracks.forEach(tr=>out.addTrack(tr));
   const type=pickType(); chunks=[]; rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:(Q>=2?25000000:(Q>1?16000000:12000000))}:{});
   rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; rec.onstop=save; rec.start(1000); recording=true; document.body.classList.add('recmode'); showPrompt();
   $('status').textContent='● ریکارڈنگ جاری ہے'; $('status').classList.add('rec'); $('bNext').disabled=false; $('bStop').disabled=false;
