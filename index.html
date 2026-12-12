@@ -159,7 +159,7 @@ const EYER=[263,466,388,387,386,385,384,398,362,382,381,380,374,373,390,249];
 async function loadFace(){
   if(FL.loading) return; FL.loading=true;
   try{
-    const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+    const V='https://unpkg.com/@mediapipe/tasks-vision@1.4.0';
     const m=await import(V+'/vision_bundle.mjs');
     const fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
     const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1});
