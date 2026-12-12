@@ -73,7 +73,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
       <span class="fld"><label for="iAv">ہونٹ اور آواز:</label><input id="iAv" type="range" min="0" max="400" step="20" style="width:140px;padding:0"><span id="avv" style="font-size:16px;min-width:70px"></span></span>
-      <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="glow">گلو (رنگت روشن، ہونٹ گلابی)</option><option value="beauty">بیوٹی پلس (سب سے زیادہ)</option><option value="clean">صاف و روشن (ہلکا)</option><option value="natural">قدرتی (کوئی فلٹر نہیں)</option></select></span>
+      <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="natural">کوئی فلٹر نہیں</option><option value="clean">ہلکی روشنی</option></select></span>
       <span class="fld"><label for="iSp">رفتار:</label><select id="iSp"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select></span>
       <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
     </div>
@@ -115,7 +115,7 @@ setQ(Q);
 let fpsAvg=30, lastF=performance.now(), lastDraw=0;
 const SPEEDS={fast:{w:0.18,sil:650,min:1.0,max:8},mid:{w:0.25,sil:1000,min:2,max:11},slow:{w:0.32,sil:1500,min:3,max:14}};
 let SP=SPEEDS[store.get('sp')||'fast']||SPEEDS.fast;
-let FX=store.get('fx2')||'glow';
+let FX=store.get('fx3')||'natural';
 const soft=document.createElement('canvas'), sctx=soft.getContext('2d');
 const dots=document.createElement('canvas'); dots.width=36; dots.height=36; { const g=dots.getContext('2d'); g.fillStyle='rgba(21,21,21,0.07)'; g.beginPath(); g.arc(18,18,3,0,Math.PI*2); g.fill(); }
 let dotPat=null;
@@ -135,7 +135,7 @@ function showPrompt(){
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
 const avShow=()=>{ $('avv').textContent='آواز '+AV+' ms پیچھے'; }; $('iAv').value=AV; avShow(); $('iAv').addEventListener('input',()=>{ AV=parseInt($('iAv').value); store.set('av',String(AV)); avShow(); });
-$('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx2',FX); if(FX==='glow'||FX==='beauty') loadFace(); });
+$('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx3',FX); });
 $('iSp').value=store.get('sp')||'fast'; $('iSp').addEventListener('change',()=>{ store.set('sp',$('iSp').value); SP=SPEEDS[$('iSp').value]; });
 $('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
 { const today=new Date().toDateString(), ld=store.get('lastRecDate'), lday=parseInt(store.get('lastRecDay')||'0'); if(ld&&ld!==today&&lday===day()){ $('iDay').value=String(lday+1); store.set('iDay',$('iDay').value); } }
@@ -169,11 +169,11 @@ async function loadFace(){
 }
 function detectFace(){
   if(!FL.ready||!stream||video.readyState<2) return;
-  const nw=performance.now(); if(nw-FL.lt<66) return; FL.lt=nw;
+  const nw=performance.now(); if(nw-FL.lt<90) return; FL.lt=nw;
   try{ const r=FL.lm.detectForVideo(video,nw); FL.pts=(r.faceLandmarks&&r.faceLandmarks[0])||null; }catch(e){}
 }
 function faceFx(x,y,w,h,vw,vh,sw,sh){
-  const P=FX==='beauty'?{sm:0.5,k:7,glow:0.17,lip:0.55,eye:0.14}:FX==='glow'?{sm:0.36,k:8,glow:0.12,lip:0.38,eye:0.1}:{sm:0.16,k:10,glow:0,lip:0,eye:0};
+  const P=FX==='beauty'?{sm:0.55,k:7,glow:0.26,lip:0.2,eye:0.12}:FX==='glow'?{sm:0.42,k:8,glow:0.2,lip:0.13,eye:0.09}:{sm:0.16,k:10,glow:0,lip:0,eye:0};
   soft.width=Math.max(8,Math.round(w/P.k)); soft.height=Math.max(8,Math.round(h/P.k));
   sctx.setTransform(-1,0,0,1,soft.width,0); sctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,soft.width,soft.height);
   let pts=null; if(FX==='glow'||FX==='beauty'){ detectFace(); pts=FL.pts; }
@@ -190,7 +190,7 @@ function faceFx(x,y,w,h,vw,vh,sw,sh){
     // lips: soft rosy tint
     ctx.save(); ctx.beginPath(); poly(LIPO); poly(LIPI); ctx.clip('evenodd');
     ctx.globalCompositeOperation='soft-light'; ctx.fillStyle='rgba(235,70,95,'+P.lip+')'; ctx.fillRect(x,y,w,h);
-    ctx.globalCompositeOperation='color'; ctx.fillStyle='rgba(205,45,75,'+(P.lip*0.55)+')'; ctx.fillRect(x,y,w,h);
+    ctx.globalCompositeOperation='color'; ctx.fillStyle='rgba(205,60,85,'+(P.lip*0.35)+')'; ctx.fillRect(x,y,w,h);
     ctx.restore();
     // eyes: a little brighter and crisper
     ctx.save(); ctx.beginPath(); poly(EYEL); poly(EYER); ctx.clip();
@@ -328,7 +328,7 @@ $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.we
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
-  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } else if(fpsAvg<24&&FX!=='natural'){ FX=FX==='beauty'?'glow':(FX==='glow'?'clean':'natural'); $('iFx').value=FX; fpsAvg=30; $('status').textContent='فلٹر ہلکا کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   let out=cv.captureStream(0); capTrack=out.getVideoTracks()[0];
   if(!capTrack||typeof capTrack.requestFrame!=='function'){ out=cv.captureStream(30); capTrack=null; }
