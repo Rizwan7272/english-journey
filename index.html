@@ -73,7 +73,7 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
       <span class="fld"><label for="iCity">شہر / ملک:</label><input id="iCity" value="Pakistan"></span>
       <span class="fld"><label for="iDay">دن:</label><input id="iDay" class="n" type="number" min="1" value="1"></span>
       <span class="fld"><label for="iAv">ہونٹ اور آواز:</label><input id="iAv" type="range" min="0" max="400" step="20" style="width:140px;padding:0"><span id="avv" style="font-size:16px;min-width:70px"></span></span>
-      <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="clean">صاف و روشن</option><option value="beauty">بیوٹی (نرم چہرہ)</option><option value="natural">قدرتی (کوئی فلٹر نہیں)</option></select></span>
+      <span class="fld"><label for="iFx">فلٹر:</label><select id="iFx"><option value="glow">گلو (رنگت روشن، ہونٹ گلابی)</option><option value="beauty">بیوٹی پلس (سب سے زیادہ)</option><option value="clean">صاف و روشن (ہلکا)</option><option value="natural">قدرتی (کوئی فلٹر نہیں)</option></select></span>
       <span class="fld"><label for="iSp">رفتار:</label><select id="iSp"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select></span>
       <span class="fld"><label for="iQ">کوالٹی:</label><select id="iQ"><option value="1">1080p (سب سے ہموار)</option><option value="1.3333333333333333">2K</option><option value="2">4K</option></select></span>
     </div>
@@ -101,13 +101,9 @@ select{font-family:inherit;font-size:20px;padding:10px;border-radius:8px;border:
 const $=id=>document.getElementById(id);
 const Y='#FFD23F', INK='#151515', BLUE='#2B59C3', RED='#D62828', CREAM='#FFF8E1';
 // Lesson: {en, say (Urdu-script pronunciation), mean (Urdu meaning)}; {NAME} and {CITY} are filled from the inputs
-const LESSON=[
- {en:"Hello everyone!", say:"ہیلو ایوری وَن!", mean:"سب کو سلام!"},
- {en:"My name is {NAME}.", say:"مائی نیم اِز {NAME}", mean:"میرا نام {NAME} ہے۔"},
- {en:"I am from {CITY}.", say:"آئی ایم فرام {CITY}", mean:"میں {CITY} سے ہوں۔"},
- {en:"I am learning English.", say:"آئی ایم لَرننگ اِنگلش", mean:"میں انگریزی سیکھ رہا ہوں۔"},
- {en:"Please correct me in the comments.", say:"پلیز کَریکٹ می اِن دی کومنٹس", mean:"مہربانی کر کے کمنٹس میں میری غلطی ٹھیک کریں۔"}
-];
+const LESSONS=[{"t":"اپنا تعارف","s":[{"en":"Hello everyone!","say":"ہیلو ایوری وَن!","mean":"سب کو سلام!"},{"en":"My name is {NAME}.","say":"مائی نیم اِز {NAME}","mean":"میرا نام {NAME} ہے۔"},{"en":"I am from {CITY}.","say":"آئی ایم فرام {CITY}","mean":"میں {CITY} سے ہوں۔"},{"en":"I am learning English.","say":"آئی ایم لَرننگ اِنگلش","mean":"میں انگریزی سیکھ رہا ہوں۔"},{"en":"Please correct me in the comments.","say":"پلیز کَریکٹ می اِن دی کومنٹس","mean":"مہربانی کر کے کمنٹس میں میری غلطی ٹھیک کریں۔"}]},{"t":"اپنے بارے میں","s":[{"en":"Good morning, friends!","say":"گُڈ مارننگ، فرینڈز!","mean":"صبح بخیر، دوستو!"},{"en":"I live in {CITY}.","say":"آئی لِو اِن {CITY}","mean":"میں {CITY} میں رہتا ہوں۔"},{"en":"I have a big family.","say":"آئی ہیو اے بِگ فیملی","mean":"میرا خاندان بڑا ہے۔"},{"en":"I love my family.","say":"آئی لَو مائی فیملی","mean":"مجھے اپنے گھر والوں سے پیار ہے۔"},{"en":"Thank you for watching.","say":"تھینک یو فار واچنگ","mean":"دیکھنے کا شکریہ۔"}]},{"t":"صبح کا معمول","s":[{"en":"I wake up at seven.","say":"آئی ویک اَپ ایٹ سیون","mean":"میں سات بجے اٹھتا ہوں۔"},{"en":"I drink a cup of tea.","say":"آئی ڈرِنک اے کَپ آف ٹی","mean":"میں ایک کپ چائے پیتا ہوں۔"},{"en":"I eat breakfast with my family.","say":"آئی ایٹ بریک فاسٹ وِد مائی فیملی","mean":"میں گھر والوں کے ساتھ ناشتہ کرتا ہوں۔"},{"en":"Then I go to work.","say":"دَین آئی گو ٹو وَرک","mean":"پھر میں کام پر جاتا ہوں۔"},{"en":"What time do you wake up?","say":"واٹ ٹائم ڈو یو ویک اَپ؟","mean":"آپ کتنے بجے اٹھتے ہیں؟"}]},{"t":"احساسات","s":[{"en":"I am happy today.","say":"آئی ایم ہیپی ٹوڈے","mean":"میں آج خوش ہوں۔"},{"en":"I am a little tired.","say":"آئی ایم اے لِٹل ٹائرڈ","mean":"میں تھوڑا تھکا ہوا ہوں۔"},{"en":"I feel excited.","say":"آئی فِیل اِکسائٹڈ","mean":"مجھے جوش محسوس ہو رہا ہے۔"},{"en":"Learning English makes me confident.","say":"لَرننگ اِنگلش میکس می کانفیڈنٹ","mean":"انگریزی سیکھنا مجھے پراعتماد بناتا ہے۔"},{"en":"How are you feeling today?","say":"ہاؤ آر یو فیلنگ ٹوڈے؟","mean":"آج آپ کیسا محسوس کر رہے ہیں؟"}]},{"t":"کھانا","s":[{"en":"I am hungry.","say":"آئی ایم ہَنگری","mean":"مجھے بھوک لگی ہے۔"},{"en":"My favorite food is biryani.","say":"مائی فیورٹ فوڈ اِز بریانی","mean":"میرا پسندیدہ کھانا بریانی ہے۔"},{"en":"I like spicy food.","say":"آئی لائک اسپائسی فوڈ","mean":"مجھے مصالحے دار کھانا پسند ہے۔"},{"en":"Can I have some water, please?","say":"کین آئی ہیو سَم واٹر، پلیز؟","mean":"کیا مجھے تھوڑا پانی مل سکتا ہے؟"},{"en":"What is your favorite food?","say":"واٹ اِز یور فیورٹ فوڈ؟","mean":"آپ کا پسندیدہ کھانا کیا ہے؟"}]},{"t":"دکان پر","s":[{"en":"How much is this?","say":"ہاؤ مَچ اِز دِس؟","mean":"یہ کتنے کا ہے؟"},{"en":"It is too expensive.","say":"اِٹ اِز ٹُو اِکسپینسِو","mean":"یہ بہت مہنگا ہے۔"},{"en":"Do you have a smaller size?","say":"ڈو یو ہیو اے اسمالر سائز؟","mean":"کیا آپ کے پاس چھوٹا سائز ہے؟"},{"en":"I will take this one.","say":"آئی وِل ٹیک دِس وَن","mean":"میں یہ والا لوں گا۔"},{"en":"Can I pay by card?","say":"کین آئی پے بائی کارڈ؟","mean":"کیا میں کارڈ سے ادائیگی کر سکتا ہوں؟"}]},{"t":"پہلا ہفتہ مکمل","s":[{"en":"This is my first week.","say":"دِس اِز مائی فرسٹ وِیک","mean":"یہ میرا پہلا ہفتہ ہے۔"},{"en":"I can speak a little English now.","say":"آئی کین اسپیک اے لِٹل اِنگلش ناؤ","mean":"اب میں تھوڑی انگریزی بول سکتا ہوں۔"},{"en":"I make mistakes, and that is okay.","say":"آئی میک مِسٹیکس، اینڈ دیٹ اِز اوکے","mean":"مجھ سے غلطیاں ہوتی ہیں، اور یہ ٹھیک ہے۔"},{"en":"Thank you for your support.","say":"تھینک یو فار یور سپورٹ","mean":"آپ کے ساتھ کا شکریہ۔"},{"en":"Let's keep learning together.","say":"لیٹس کِیپ لَرننگ ٹوگیدر","mean":"آئیے مل کر سیکھتے رہیں۔"}]},{"t":"راستہ پوچھنا","s":[{"en":"Excuse me, where is the bus stop?","say":"ایکسکیوز می، ویئر اِز دی بَس اسٹاپ؟","mean":"معاف کیجیے، بس اسٹاپ کہاں ہے؟"},{"en":"Go straight and turn left.","say":"گو اسٹریٹ اینڈ ٹَرن لیفٹ","mean":"سیدھا جائیں اور بائیں مڑیں۔"},{"en":"Is it far from here?","say":"اِز اِٹ فار فرام ہیئر؟","mean":"کیا یہ یہاں سے دور ہے؟"},{"en":"It is near the mosque.","say":"اِٹ اِز نیئر دی ماسک","mean":"یہ مسجد کے قریب ہے۔"},{"en":"Thank you for your help.","say":"تھینک یو فار یور ہیلپ","mean":"مدد کا شکریہ۔"}]},{"t":"فون پر بات","s":[{"en":"Hello, who is speaking?","say":"ہیلو، ہُو اِز اسپیکنگ؟","mean":"ہیلو، کون بول رہا ہے؟"},{"en":"Can you speak slowly, please?","say":"کین یو اسپیک سلولی، پلیز؟","mean":"کیا آپ آہستہ بول سکتے ہیں؟"},{"en":"I will call you back.","say":"آئی وِل کال یو بیک","mean":"میں آپ کو واپس فون کروں گا۔"},{"en":"Sorry, I missed your call.","say":"سوری، آئی مِسڈ یور کال","mean":"معاف کیجیے، آپ کی کال رہ گئی۔"},{"en":"Please send me a message.","say":"پلیز سینڈ می اے میسج","mean":"مجھے پیغام بھیج دیں۔"}]},{"t":"کام","s":[{"en":"I work every day.","say":"آئی وَرک ایوری ڈے","mean":"میں روز کام کرتا ہوں۔"},{"en":"I love my job.","say":"آئی لَو مائی جاب","mean":"مجھے اپنا کام پسند ہے۔"},{"en":"I start work at nine.","say":"آئی اسٹارٹ وَرک ایٹ نائن","mean":"میں نو بجے کام شروع کرتا ہوں۔"},{"en":"Hard work always pays off.","say":"ہارڈ وَرک آل ویز پیز آف","mean":"محنت کا پھل ضرور ملتا ہے۔"},{"en":"What do you do?","say":"واٹ ڈو یو ڈو؟","mean":"آپ کیا کام کرتے ہیں؟"}]},{"t":"موسم","s":[{"en":"It is very hot today.","say":"اِٹ اِز ویری ہاٹ ٹوڈے","mean":"آج بہت گرمی ہے۔"},{"en":"It is raining outside.","say":"اِٹ اِز رَیننگ آؤٹ سائیڈ","mean":"باہر بارش ہو رہی ہے۔"},{"en":"I like cold weather.","say":"آئی لائک کولڈ ویدر","mean":"مجھے ٹھنڈا موسم پسند ہے۔"},{"en":"Don't forget your umbrella.","say":"ڈونٹ فارگیٹ یور امبریلا","mean":"اپنی چھتری مت بھولنا۔"},{"en":"How is the weather in your city?","say":"ہاؤ اِز دی ویدر اِن یور سِٹی؟","mean":"آپ کے شہر میں موسم کیسا ہے؟"}]},{"t":"دوست","s":[{"en":"He is my best friend.","say":"ہی اِز مائی بیسٹ فرینڈ","mean":"وہ میرا سب سے اچھا دوست ہے۔"},{"en":"We have known each other for years.","say":"وی ہیو نون اِیچ اَدر فار ایئرز","mean":"ہم ایک دوسرے کو برسوں سے جانتے ہیں۔"},{"en":"Let's meet this evening.","say":"لیٹس مِیٹ دِس ایوننگ","mean":"آج شام ملتے ہیں۔"},{"en":"I am proud of you.","say":"آئی ایم پراؤڈ آف یو","mean":"مجھے تم پر فخر ہے۔"},{"en":"Tag your best friend!","say":"ٹیگ یور بیسٹ فرینڈ!","mean":"اپنے بہترین دوست کو ٹیگ کریں!"}]},{"t":"شوق","s":[{"en":"My hobby is playing cricket.","say":"مائی ہابی اِز پلیئنگ کرکٹ","mean":"میرا شوق کرکٹ کھیلنا ہے۔"},{"en":"I like watching movies.","say":"آئی لائک واچنگ مُووِیز","mean":"مجھے فلمیں دیکھنا پسند ہے۔"},{"en":"I want to travel the world.","say":"آئی وانٹ ٹو ٹریول دی وَرلڈ","mean":"میں دنیا گھومنا چاہتا ہوں۔"},{"en":"In my free time, I make videos.","say":"اِن مائی فری ٹائم، آئی میک ویڈیوز","mean":"فارغ وقت میں میں ویڈیوز بناتا ہوں۔"},{"en":"What is your hobby?","say":"واٹ اِز یور ہابی؟","mean":"آپ کا شوق کیا ہے؟"}]},{"t":"دو ہفتے مکمل","s":[{"en":"Today is my fourteenth day.","say":"ٹوڈے اِز مائی فورٹینتھ ڈے","mean":"آج میرا چودھواں دن ہے۔"},{"en":"My English is getting better.","say":"مائی اِنگلش اِز گیٹنگ بیٹر","mean":"میری انگریزی بہتر ہو رہی ہے۔"},{"en":"I am not afraid to speak anymore.","say":"آئی ایم ناٹ اَفریڈ ٹو اسپیک اینی مور","mean":"اب مجھے بولنے سے ڈر نہیں لگتا۔"},{"en":"Practice makes perfect.","say":"پریکٹس میکس پرفیکٹ","mean":"مشق سے ہی کمال آتا ہے۔"},{"en":"Share this video with a friend.","say":"شیئر دِس ویڈیو وِد اے فرینڈ","mean":"یہ ویڈیو کسی دوست کو بھیجیں۔"}]},{"t":"ریسٹورنٹ میں","s":[{"en":"A table for two, please.","say":"اے ٹیبل فار ٹُو، پلیز","mean":"دو لوگوں کے لیے میز، مہربانی۔"},{"en":"Can I see the menu?","say":"کین آئی سی دی مینیو؟","mean":"کیا میں مینیو دیکھ سکتا ہوں؟"},{"en":"I would like a chicken burger.","say":"آئی وُڈ لائک اے چکن برگر","mean":"مجھے ایک چکن برگر چاہیے۔"},{"en":"The food is delicious.","say":"دی فوڈ اِز ڈیلیشس","mean":"کھانا بہت مزیدار ہے۔"},{"en":"Can I have the bill, please?","say":"کین آئی ہیو دی بِل، پلیز؟","mean":"کیا بل مل سکتا ہے؟"}]},{"t":"صحت","s":[{"en":"I have a headache.","say":"آئی ہیو اے ہیڈ ایک","mean":"میرے سر میں درد ہے۔"},{"en":"I need to see a doctor.","say":"آئی نِیڈ ٹو سی اے ڈاکٹر","mean":"مجھے ڈاکٹر کو دکھانا ہے۔"},{"en":"Drink more water.","say":"ڈرِنک مور واٹر","mean":"زیادہ پانی پیئیں۔"},{"en":"I walk every morning.","say":"آئی واک ایوری مارننگ","mean":"میں ہر صبح سیر کرتا ہوں۔"},{"en":"Health is wealth.","say":"ہیلتھ اِز ویلتھ","mean":"صحت ہی دولت ہے۔"}]},{"t":"کل کیا کیا (ماضی)","s":[{"en":"Yesterday I was very busy.","say":"یسٹرڈے آئی واز ویری بِزی","mean":"کل میں بہت مصروف تھا۔"},{"en":"I went to the market.","say":"آئی وینٹ ٹو دی مارکیٹ","mean":"میں بازار گیا۔"},{"en":"I bought new shoes.","say":"آئی باٹ نیو شُوز","mean":"میں نے نئے جوتے خریدے۔"},{"en":"I met an old friend.","say":"آئی میٹ این اولڈ فرینڈ","mean":"میں ایک پرانے دوست سے ملا۔"},{"en":"What did you do yesterday?","say":"واٹ ڈِڈ یو ڈو یسٹرڈے؟","mean":"آپ نے کل کیا کیا؟"}]},{"t":"آگے کیا کروں گا (مستقبل)","s":[{"en":"Tomorrow I will wake up early.","say":"ٹومارو آئی وِل ویک اَپ اَرلی","mean":"کل میں جلدی اٹھوں گا۔"},{"en":"I am going to learn ten new words.","say":"آئی ایم گوئنگ ٹو لَرن ٹین نیو وَرڈز","mean":"میں دس نئے لفظ سیکھوں گا۔"},{"en":"One day I will speak fluent English.","say":"وَن ڈے آئی وِل اسپیک فلوئنٹ اِنگلش","mean":"ایک دن میں روانی سے انگریزی بولوں گا۔"},{"en":"I will never give up.","say":"آئی وِل نیور گِو اَپ","mean":"میں کبھی ہار نہیں مانوں گا۔"},{"en":"What are your plans for tomorrow?","say":"واٹ آر یور پلانز فار ٹومارو؟","mean":"کل کے لیے آپ کا کیا پلان ہے؟"}]},{"t":"سفر","s":[{"en":"I want to book a ticket.","say":"آئی وانٹ ٹو بُک اے ٹکٹ","mean":"مجھے ٹکٹ بک کروانا ہے۔"},{"en":"When does the train leave?","say":"وین ڈَز دی ٹرین لِیو؟","mean":"ٹرین کب چلتی ہے؟"},{"en":"Where is my seat?","say":"ویئر اِز مائی سیٹ؟","mean":"میری سیٹ کہاں ہے؟"},{"en":"I am traveling to my hometown.","say":"آئی ایم ٹریولنگ ٹو مائی ہوم ٹاؤن","mean":"میں اپنے آبائی شہر جا رہا ہوں۔"},{"en":"Have a safe journey!","say":"ہیو اے سیف جَرنی!","mean":"آپ کا سفر محفوظ رہے!"}]},{"t":"تعریف کرنا","s":[{"en":"You look great today.","say":"یو لُک گریٹ ٹوڈے","mean":"آج آپ بہت اچھے لگ رہے ہیں۔"},{"en":"Well done!","say":"ویل ڈَن!","mean":"شاباش!"},{"en":"That is a brilliant idea.","say":"دیٹ اِز اے برِلیئنٹ آئیڈیا","mean":"یہ زبردست خیال ہے۔"},{"en":"You are very kind.","say":"یو آر ویری کائنڈ","mean":"آپ بہت مہربان ہیں۔"},{"en":"Thank you for the compliment.","say":"تھینک یو فار دی کمپلیمنٹ","mean":"تعریف کا شکریہ۔"}]},{"t":"تین ہفتے مکمل","s":[{"en":"Three weeks, no days off!","say":"تھری وِیکس، نو ڈیز آف!","mean":"تین ہفتے، ایک دن کی بھی چھٹی نہیں!"},{"en":"Small steps every day.","say":"اسمال اسٹیپس ایوری ڈے","mean":"روز چھوٹے قدم۔"},{"en":"Your comments help me a lot.","say":"یور کومنٹس ہیلپ می اے لاٹ","mean":"آپ کے کمنٹس میری بہت مدد کرتے ہیں۔"},{"en":"I read your corrections every day.","say":"آئی رِیڈ یور کریکشنز ایوری ڈے","mean":"میں روز آپ کی بتائی غلطیاں پڑھتا ہوں۔"},{"en":"Are you learning with me?","say":"آر یو لَرننگ وِد می؟","mean":"کیا آپ میرے ساتھ سیکھ رہے ہیں؟"}]},{"t":"گھر","s":[{"en":"This is my room.","say":"دِس اِز مائی رُوم","mean":"یہ میرا کمرہ ہے۔"},{"en":"I clean my room every week.","say":"آئی کلین مائی رُوم ایوری وِیک","mean":"میں ہر ہفتے اپنا کمرہ صاف کرتا ہوں۔"},{"en":"Please close the door.","say":"پلیز کلوز دی ڈور","mean":"مہربانی کر کے دروازہ بند کر دیں۔"},{"en":"Turn off the lights.","say":"ٹَرن آف دی لائٹس","mean":"بتیاں بجھا دیں۔"},{"en":"Home is where the heart is.","say":"ہوم اِز ویئر دی ہارٹ اِز","mean":"گھر وہی ہے جہاں دل ہو۔"}]},{"t":"پیسے","s":[{"en":"I want to save money.","say":"آئی وانٹ ٹو سیو مَنی","mean":"میں پیسے بچانا چاہتا ہوں۔"},{"en":"Can you lend me some money?","say":"کین یو لینڈ می سَم مَنی؟","mean":"کیا آپ مجھے کچھ پیسے ادھار دے سکتے ہیں؟"},{"en":"I will pay you back next week.","say":"آئی وِل پے یو بیک نیکسٹ وِیک","mean":"میں اگلے ہفتے واپس کر دوں گا۔"},{"en":"This is a good deal.","say":"دِس اِز اے گُڈ ڈِیل","mean":"یہ اچھا سودا ہے۔"},{"en":"Spend less, save more.","say":"اسپینڈ لیس، سیو مور","mean":"کم خرچ کریں، زیادہ بچائیں۔"}]},{"t":"ادب سے بات","s":[{"en":"I am sorry, it was my mistake.","say":"آئی ایم سوری، اِٹ واز مائی مِسٹیک","mean":"معاف کیجیے، یہ میری غلطی تھی۔"},{"en":"No problem at all.","say":"نو پرابلم ایٹ آل","mean":"کوئی مسئلہ نہیں۔"},{"en":"Could you help me, please?","say":"کُڈ یو ہیلپ می، پلیز؟","mean":"کیا آپ میری مدد کر سکتے ہیں؟"},{"en":"I really appreciate it.","say":"آئی رِیلی اَپریشیئیٹ اِٹ","mean":"میں اس کی بہت قدر کرتا ہوں۔"},{"en":"You are welcome.","say":"یو آر ویلکم","mean":"کوئی بات نہیں، خوشی ہوئی۔"}]},{"t":"سوال پوچھنا","s":[{"en":"What is your name?","say":"واٹ اِز یور نیم؟","mean":"آپ کا نام کیا ہے؟"},{"en":"Where are you from?","say":"ویئر آر یو فرام؟","mean":"آپ کہاں سے ہیں؟"},{"en":"How old are you?","say":"ہاؤ اولڈ آر یو؟","mean":"آپ کی عمر کیا ہے؟"},{"en":"Why are you learning English?","say":"وائی آر یو لَرننگ اِنگلش؟","mean":"آپ انگریزی کیوں سیکھ رہے ہیں؟"},{"en":"Answer in the comments!","say":"آنسر اِن دی کومنٹس!","mean":"کمنٹس میں جواب دیں!"}]},{"t":"خواب","s":[{"en":"I have a big dream.","say":"آئی ہیو اے بِگ ڈریم","mean":"میرا ایک بڑا خواب ہے۔"},{"en":"I want to inspire people.","say":"آئی وانٹ ٹو اِنسپائر پیپل","mean":"میں لوگوں کو حوصلہ دینا چاہتا ہوں۔"},{"en":"Nothing is impossible.","say":"نتھنگ اِز اِمپاسیبل","mean":"کچھ بھی ناممکن نہیں۔"},{"en":"Believe in yourself.","say":"بِلیو اِن یور سیلف","mean":"خود پر یقین رکھیں۔"},{"en":"What is your dream?","say":"واٹ اِز یور ڈریم؟","mean":"آپ کا خواب کیا ہے؟"}]},{"t":"وقت","s":[{"en":"What time is it?","say":"واٹ ٹائم اِز اِٹ؟","mean":"کیا وقت ہوا ہے؟"},{"en":"It is half past five.","say":"اِٹ اِز ہاف پاسٹ فائیو","mean":"ساڑھے پانچ بجے ہیں۔"},{"en":"I am running late.","say":"آئی ایم رَننگ لیٹ","mean":"مجھے دیر ہو رہی ہے۔"},{"en":"Please be on time.","say":"پلیز بی آن ٹائم","mean":"مہربانی کر کے وقت پر آئیں۔"},{"en":"Time is very precious.","say":"ٹائم اِز ویری پریشس","mean":"وقت بہت قیمتی ہے۔"}]},{"t":"چار ہفتے مکمل","s":[{"en":"Four weeks of English!","say":"فور وِیکس آف اِنگلش!","mean":"چار ہفتے انگریزی کے!"},{"en":"I can introduce myself easily now.","say":"آئی کین اِنٹروڈیوس مائی سیلف ایزیلی ناؤ","mean":"اب میں آسانی سے اپنا تعارف کرا سکتا ہوں۔"},{"en":"Watch my Day 1 video and compare.","say":"واچ مائی ڈے وَن ویڈیو اینڈ کمپیئر","mean":"میری پہلے دن کی ویڈیو دیکھیں اور مقابلہ کریں۔"},{"en":"Consistency is the key.","say":"کنسسٹینسی اِز دی کِی","mean":"مسلسل محنت ہی کامیابی کی چابی ہے۔"},{"en":"Thank you for being with me.","say":"تھینک یو فار بِیئنگ وِد می","mean":"میرے ساتھ رہنے کا شکریہ۔"}]},{"t":"میری کہانی","s":[{"en":"Let me tell you a short story.","say":"لیٹ می ٹیل یو اے شارٹ اسٹوری","mean":"میں آپ کو ایک چھوٹی سی کہانی سناتا ہوں۔"},{"en":"A month ago, I could not speak English.","say":"اے مَنتھ اَگو، آئی کُڈ ناٹ اسپیک اِنگلش","mean":"ایک مہینہ پہلے میں انگریزی نہیں بول سکتا تھا۔"},{"en":"I was shy and afraid.","say":"آئی واز شائی اینڈ اَفریڈ","mean":"میں شرمیلا اور ڈرا ہوا تھا۔"},{"en":"Then I started making videos every day.","say":"دَین آئی اسٹارٹڈ میکنگ ویڈیوز ایوری ڈے","mean":"پھر میں نے روز ویڈیوز بنانا شروع کیں۔"},{"en":"Now I speak with confidence.","say":"ناؤ آئی اسپیک وِد کانفیڈنس","mean":"اب میں اعتماد سے بولتا ہوں۔"}]},{"t":"ایک مہینہ مکمل","s":[{"en":"Day thirty! One full month!","say":"ڈے تھرٹی! وَن فُل مَنتھ!","mean":"تیسواں دن! پورا ایک مہینہ!"},{"en":"I did not miss a single day.","say":"آئی ڈِڈ ناٹ مِس اے سنگل ڈے","mean":"میں نے ایک دن بھی نہیں چھوڑا۔"},{"en":"You can do it too.","say":"یو کین ڈو اِٹ ٹُو","mean":"آپ بھی یہ کر سکتے ہیں۔"},{"en":"The journey continues tomorrow.","say":"دی جَرنی کنٹینیوز ٹومارو","mean":"سفر کل بھی جاری رہے گا۔"},{"en":"Follow me for the next level!","say":"فالو می فار دی نیکسٹ لیول!","mean":"اگلے لیول کے لیے مجھے فالو کریں!"}]}];
+let LESSON=LESSONS[0].s, TOPIC=LESSONS[0].t;
+function setLesson(){ const L=LESSONS[(day()-1)%LESSONS.length]; LESSON=L.s; TOPIC=L.t; }
 const N=LESSON.length, LAST=N+1; // 0 intro, 1..N sentences, N+1 outro
 const fill=s=>s.replaceAll('{NAME}',$('iName').value.trim()||'Ali').replaceAll('{CITY}',$('iCity').value.trim()||'Pakistan');
 const day=()=>Math.max(1,parseInt($('iDay').value)||1);
@@ -119,7 +115,7 @@ setQ(Q);
 let fpsAvg=30, lastF=performance.now(), lastDraw=0;
 const SPEEDS={fast:{w:0.18,sil:650,min:1.0,max:8},mid:{w:0.25,sil:1000,min:2,max:11},slow:{w:0.32,sil:1500,min:3,max:14}};
 let SP=SPEEDS[store.get('sp')||'fast']||SPEEDS.fast;
-let FX=store.get('fx')||'clean';
+let FX=store.get('fx2')||'glow';
 const soft=document.createElement('canvas'), sctx=soft.getContext('2d');
 const dots=document.createElement('canvas'); dots.width=36; dots.height=36; { const g=dots.getContext('2d'); g.fillStyle='rgba(21,21,21,0.07)'; g.beginPath(); g.arc(18,18,3,0,Math.PI*2); g.fill(); }
 let dotPat=null;
@@ -130,18 +126,19 @@ let ac=null, an=null, abuf=null, level=0, noise=0.01, spoke=0, silent=0, lastT=p
 let stream=null, idx=0, rec=null, chunks=[], recording=false, t0=performance.now();
 
 function showPrompt(){
-  t0=performance.now(); spoke=0; silent=0;
+  setLesson(); t0=performance.now(); spoke=0; silent=0;
   const p=$('prompt');
-  if(idx===0) p.innerHTML='<span class="lbl">شروع (1/'+(N+2)+')</span><div class="big">کیمرے کی طرف دیکھ کر مسکرائیں اور کہیں:</div><div class="en">Day '+day()+' of learning English!</div><div class="say">ڈے '+day()+' آف لَرننگ اِنگلش!</div>';
+  if(idx===0) p.innerHTML='<span class="lbl">شروع (1/'+(N+2)+')</span><div class="lbl" style="font-size:24px">آج کا سبق: '+TOPIC+'</div><div class="big">کیمرے کی طرف دیکھ کر مسکرائیں اور کہیں:</div><div class="en">Day '+day()+' of learning English!</div><div class="say">ڈے '+day()+' آف لَرننگ اِنگلش!</div>';
   else if(idx===LAST) p.innerHTML='<span class="lbl">اختتام</span><div class="en">See you tomorrow!</div><div class="say">سی یو ٹومارو!</div><div class="mean">کل ملتے ہیں! (پھر کہیں: فالو کریں اور کمنٹ میں غلطی بتائیں)</div>';
   else { const L=LESSON[idx-1]; p.innerHTML='<span class="lbl">جملہ '+idx+' / '+N+' — پہلے انگریزی، پھر اردو</span><div class="en"></div><div class="say"></div><div class="mean"></div>';
     p.querySelector('.en').textContent=fill(L.en); p.querySelector('.say').textContent='بولیں: '+fill(L.say); p.querySelector('.mean').textContent='مطلب: '+fill(L.mean); }
 }
 ['iName','iCity','iDay'].forEach(i=>{ const v=store.get(i); if(v) $(i).value=v; $(i).addEventListener('input',()=>{ store.set(i,$(i).value); showPrompt(); }); });
 const avShow=()=>{ $('avv').textContent='آواز '+AV+' ms پیچھے'; }; $('iAv').value=AV; avShow(); $('iAv').addEventListener('input',()=>{ AV=parseInt($('iAv').value); store.set('av',String(AV)); avShow(); });
-$('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx',FX); });
+$('iFx').value=FX; $('iFx').addEventListener('change',()=>{ FX=$('iFx').value; store.set('fx2',FX); if(FX==='glow'||FX==='beauty') loadFace(); });
 $('iSp').value=store.get('sp')||'fast'; $('iSp').addEventListener('change',()=>{ store.set('sp',$('iSp').value); SP=SPEEDS[$('iSp').value]; });
 $('iQ').value=String(Q); $('iQ').addEventListener('change',()=>setQ(parseFloat($('iQ').value)));
+{ const today=new Date().toDateString(), ld=store.get('lastRecDate'), lday=parseInt(store.get('lastRecDay')||'0'); if(ld&&ld!==today&&lday===day()){ $('iDay').value=String(lday+1); store.set('iDay',$('iDay').value); } }
 showPrompt();
 
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
@@ -153,17 +150,59 @@ function cam(x,y,w,h){
   ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h); ctx.restore();
   if(FX!=='natural') faceFx(x,y,w,h,vw,vh,sw,sh);
 }
+const FL={lm:null,ready:false,pts:null,lt:0,loading:false,err:''};
+const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const LIPO=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+const LIPI=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+const EYEL=[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7];
+const EYER=[263,466,388,387,386,385,384,398,362,382,381,380,374,373,390,249];
+async function loadFace(){
+  if(FL.loading) return; FL.loading=true;
+  try{
+    const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+    const m=await import(V+'/vision_bundle.mjs');
+    const fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+    const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1});
+    try{ FL.lm=await m.FaceLandmarker.createFromOptions(fs,opt('GPU')); }catch(e){ FL.lm=await m.FaceLandmarker.createFromOptions(fs,opt('CPU')); }
+    FL.ready=true;
+  }catch(e){ FL.err=String(e); }
+}
+function detectFace(){
+  if(!FL.ready||!stream||video.readyState<2) return;
+  const nw=performance.now(); if(nw-FL.lt<66) return; FL.lt=nw;
+  try{ const r=FL.lm.detectForVideo(video,nw); FL.pts=(r.faceLandmarks&&r.faceLandmarks[0])||null; }catch(e){}
+}
 function faceFx(x,y,w,h,vw,vh,sw,sh){
-  // soft-focus skin smoothing: blend a downscaled copy back over the face
-  const a=FX==='beauty'?0.38:0.16, k=FX==='beauty'?7:10;
-  soft.width=Math.max(8,Math.round(w/k)); soft.height=Math.max(8,Math.round(h/k));
+  const P=FX==='beauty'?{sm:0.5,k:7,glow:0.17,lip:0.55,eye:0.14}:FX==='glow'?{sm:0.36,k:8,glow:0.12,lip:0.38,eye:0.1}:{sm:0.16,k:10,glow:0,lip:0,eye:0};
+  soft.width=Math.max(8,Math.round(w/P.k)); soft.height=Math.max(8,Math.round(h/P.k));
   sctx.setTransform(-1,0,0,1,soft.width,0); sctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,soft.width,soft.height);
-  ctx.save(); ctx.imageSmoothingQuality='high'; ctx.globalAlpha=a; ctx.drawImage(soft,x,y,w,h); ctx.globalAlpha=1;
-  // gentle brightening and warm tone
-  if(FX==='beauty'){ ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,240,230,0.09)'; ctx.fillRect(x,y,w,h); }
+  let pts=null; if(FX==='glow'||FX==='beauty'){ detectFace(); pts=FL.pts; }
+  const ox=(vw-sw)/2, oy=(vh-sh)/2;
+  const M=i=>{ const p=pts[i]; return [x+w-((p.x*vw-ox)/sw*w), y+((p.y*vh-oy)/sh*h)]; };
+  const poly=idx=>{ idx.forEach((i,n)=>{ const q=M(i); if(n) ctx.lineTo(q[0],q[1]); else ctx.moveTo(q[0],q[1]); }); ctx.closePath(); };
+  ctx.save(); ctx.imageSmoothingQuality='high';
+  if(pts){
+    // skin: smooth and brighten inside the face, keeping eyes and lips sharp
+    ctx.save(); ctx.beginPath(); poly(OVAL); poly(EYEL); poly(EYER); poly(LIPO); ctx.clip('evenodd');
+    ctx.globalAlpha=P.sm; ctx.drawImage(soft,x,y,w,h); ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,236,222,'+P.glow+')'; ctx.fillRect(x,y,w,h);
+    ctx.restore();
+    // lips: soft rosy tint
+    ctx.save(); ctx.beginPath(); poly(LIPO); poly(LIPI); ctx.clip('evenodd');
+    ctx.globalCompositeOperation='soft-light'; ctx.fillStyle='rgba(235,70,95,'+P.lip+')'; ctx.fillRect(x,y,w,h);
+    ctx.globalCompositeOperation='color'; ctx.fillStyle='rgba(205,45,75,'+(P.lip*0.55)+')'; ctx.fillRect(x,y,w,h);
+    ctx.restore();
+    // eyes: a little brighter and crisper
+    ctx.save(); ctx.beginPath(); poly(EYEL); poly(EYER); ctx.clip();
+    ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,255,255,'+P.eye+')'; ctx.fillRect(x,y,w,h);
+    ctx.globalCompositeOperation='overlay'; ctx.fillStyle='rgba(0,0,0,0.07)'; ctx.fillRect(x,y,w,h);
+    ctx.restore();
+  } else {
+    ctx.globalAlpha=P.sm; ctx.drawImage(soft,x,y,w,h); ctx.globalAlpha=1;
+    if(P.glow){ ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,240,230,'+(P.glow*0.6)+')'; ctx.fillRect(x,y,w,h); }
+  }
   ctx.globalCompositeOperation='soft-light'; ctx.fillStyle='rgba(255,176,120,0.22)'; ctx.fillRect(x,y,w,h);
   ctx.globalCompositeOperation='source-over';
-  // subtle vignette to pull the eye to the face
   const gr=ctx.createRadialGradient(x+w/2,y+h*0.45,Math.min(w,h)*0.35,x+w/2,y+h*0.45,Math.max(w,h)*0.75); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,0.22)'); ctx.fillStyle=gr; ctx.fillRect(x,y,w,h);
   ctx.restore();
 }
@@ -233,7 +272,7 @@ function frame(){
     ctx.fillStyle=INK; ctx.font='800 220px Lexend'; ctx.textAlign='center'; ctx.direction='ltr'; ctx.fillText('DAY '+day(),0,0); ctx.restore();
     ctx.globalAlpha=a; ctx.fillStyle=INK; ctx.font='800 68px Lexend'; ctx.textAlign='center'; ctx.fillText('of learning English',500,490);
     ctx.fillStyle=RED; rr(330,545,340,80,16); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='800 52px Lexend'; ctx.fillText('from ZERO',500,587);
-    urdu('صفر سے انگریزی — روزانہ ایک ویڈیو',500,690,'700 42px "Noto Naskh Arabic"',INK,'center'); ctx.globalAlpha=1;
+    urdu('آج کا سبق: '+TOPIC,500,690,'700 42px "Noto Naskh Arabic"',INK,'center'); ctx.globalAlpha=1;
     camRound(110,760,800,1000,60);
   } else if(idx===LAST){
     const a=ease(t/0.6); ctx.globalAlpha=a;
@@ -276,7 +315,7 @@ document.fonts.load('800 40px Lexend').then(()=>Promise.all([document.fonts.load
 async function camOn(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:Q>=2?3840:1920},height:{ideal:Q>=2?2160:1080},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
-    video.srcObject=stream; await video.play(); setupAudio(); autoCountdown();
+    video.srcObject=stream; await video.play(); setupAudio(); if(FX==='glow'||FX==='beauty') loadFace(); autoCountdown();
     $('status').textContent='کیمرہ آن ہے'; $('bRec').disabled=false; $('bCam').disabled=true;
   }catch(e){ $('status').textContent='کیمرہ نہیں کھلا: اوپر Allow دبائیں، یا "کیمرہ آن کریں" دبائیں۔'; }
 }
@@ -289,7 +328,7 @@ $('bGo').onclick=async()=>{ if(!ac){ try{ ac=new (window.AudioContext||window.we
 function pickType(){ const t=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm']; return t.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''; }
 function autoCountdown(){ setTimeout(()=>{ if(!recording) $('bRec').click(); },900); }
 $('bRec').onclick=()=>{ if(recording||$('count').style.display==='flex') return; idx=0; showPrompt(); $('bRec').disabled=true; let n=3; const c=$('count'); c.style.display='flex'; c.textContent=n;
-  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } else if(fpsAvg<24&&FX!=='natural'){ FX=FX==='beauty'?'clean':'natural'; $('iFx').value=FX; fpsAvg=30; $('status').textContent='فلٹر ہلکا کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
+  const iv=setInterval(()=>{ n--; if(fpsAvg<24&&Q>1){ const lower=Q>=2?4/3:1; setQ(lower); fpsAvg=30; $('status').textContent=(lower>1?'2K':'1080p')+' پر کر دیا تاکہ ویڈیو نہ اٹکے'; } else if(fpsAvg<24&&FX!=='natural'){ FX=FX==='beauty'?'glow':(FX==='glow'?'clean':'natural'); $('iFx').value=FX; fpsAvg=30; $('status').textContent='فلٹر ہلکا کر دیا تاکہ ویڈیو نہ اٹکے'; } if(n>0) c.textContent=n; else { clearInterval(iv); c.style.display='none'; startRec(); } },1000); };
 function startRec(){
   let out=cv.captureStream(0); capTrack=out.getVideoTracks()[0];
   if(!capTrack||typeof capTrack.requestFrame!=='function'){ out=cv.captureStream(30); capTrack=null; }
@@ -311,7 +350,7 @@ document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
 let lastFile=null;
 $('bShare').onclick=async()=>{ try{ await navigator.share({files:[lastFile]}); }catch(e){} };
 function save(){
-  document.body.classList.remove('recmode');
+  document.body.classList.remove('recmode'); store.set('lastRecDate',new Date().toDateString()); store.set('lastRecDay',String(day()));
   const type=rec.mimeType||'video/webm', ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type}), url=URL.createObjectURL(blob);
   const name='english_day'+day()+'_'+Date.now()+'.'+ext; lastFile=new File([blob],name,{type});
   if(touch&&navigator.canShare&&navigator.canShare({files:[lastFile]})){ $('bShare').style.display='inline-block'; }
