@@ -176,7 +176,7 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
 </div></section>
 
 <div id="toast"></div>
-<script src="scripts.js"></script>
+<script src="scripts.js?v=2"></script>
 <script>
 (()=>{
 'use strict';
@@ -249,7 +249,9 @@ function buildSegs(){
 async function ovSearch(q,n){const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&license=cc0,pdm&aspect_ratio=wide&mature=false&page_size='+(n||12));const j=await r.json();
   return (j.results||[]).map(p=>({thumb:p.thumbnail,full:p.thumbnail,credit:p.creator||'',source:'free',link:p.foreign_landing_url}))}
 async function autoImg(s,i){const q=(s.img&&s.img[i])||'';if(!q)return null;
-  try{for(const p of await ovSearch(q,6)){const b=await (await fetch(p.full)).blob();if(b.size>15000&&/image/.test(b.type)){const rec={blob:b,credit:p.credit,source:'free',link:p.link};await DB.put(s.id+'_'+i,rec);return rec}}}catch(e){}return null}
+  const qs=[q,q.split(' ').pop(),'travel'].filter((x,i,a)=>x&&a.indexOf(x)===i);
+  for(const qq of qs)try{for(const p of await ovSearch(qq,6)){const b=await (await fetch(p.full)).blob();if(b.size>15000&&/image/.test(b.type)){const rec={blob:b,credit:p.credit,source:'free',link:p.link};await DB.put(s.id+'_'+i,rec);return rec}}}catch(e){}
+  return null}
 const credOf=r=>(r.source==='own'||r.source==='free')?'':('تصویر: '+r.credit+' / '+r.source);
 let IMGS=[null,null,null];
 async function loadImgs(){
