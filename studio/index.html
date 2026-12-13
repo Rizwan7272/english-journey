@@ -166,7 +166,7 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
     <label class="row" style="margin-top:8px"><input type="checkbox" id="sMirror"> کیمرہ آئینے کی طرح الٹا دکھائیں</label>
     <p class="muted">چہرے پر کوئی فلٹر، بیوٹی یا رنگ نہیں لگتا۔ کیمرے کی اصل تصویر ریکارڈ ہوتی ہے۔</p>
   </div>
-  <div class="card"><h3>چینل</h3><label class="f">آپ کا ہینڈل (آخر میں دکھے گا)</label><input type="text" id="sHandle" dir="ltr" placeholder="@YourHandle"></div>
+  <div class="card"><h3>چینل</h3><label class="f">آپ کا ہینڈل (آخر میں دکھے گا)</label><input type="text" id="sHandle" dir="ltr" placeholder="@YourHandle"><label class="f">ویب سائٹ (آخر میں دکھے گی)</label><input type="text" id="sSite" dir="ltr" placeholder="gorum.pk"></div>
   <div class="card"><h3>مفت تصاویر</h3>
     <p class="muted">Pexels اور Unsplash کی تصویریں مفت استعمال کی جا سکتی ہیں۔ ایپ کے اندر تلاش کے لیے ان کی مفت API key ڈالیں۔ Key کے بغیر بھی ویب سائٹ سے تصویر لے کر "اپنی تصویر" سے ڈال سکتے ہیں۔</p>
     <label class="f">Pexels API key</label><input type="password" id="sPexels" dir="ltr"><div class="links"><a href="https://www.pexels.com/api/" target="_blank" rel="noopener">مفت key حاصل کریں</a></div>
@@ -176,7 +176,7 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
 </div></section>
 
 <div id="toast"></div>
-<script src="scripts.js?v=4"></script>
+<script src="scripts.js?v=5"></script>
 <script>
 (()=>{
 'use strict';
@@ -207,7 +207,7 @@ const todayName=JSDAY[new Date().getDay()];
 let curId=LS.get('cur',null);
 if(!LIB.find(s=>s.id===curId)){const t=[...LIB].reverse().find(s=>s.dayName===todayName);curId=(t||LIB[0]||{}).id;}
 const cur=()=>LIB.find(s=>s.id===curId)||LIB[0];
-const S=Object.assign({handle:'',speed:'mid',font:'naskh',trim:'0.5',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
+const S=Object.assign({handle:'',site:'gorum.pk',speed:'mid',font:'naskh',trim:'0.5',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
 if(LS.get('fontv',0)<2){if(S.font==='jameel'||S.font==='nastaliq')S.font='naskh';LS.set('fontv',2)}
 const saveS=()=>LS.set('set',S);
 
@@ -369,7 +369,9 @@ function drawCTA(now){
   ctx.save();ctx.translate(CX+170,y);ctx.scale(pulse,pulse);rr(-160,-50,320,100,50);ctx.fillStyle=WHITE;ctx.fill();bookmark(110,2,NAVY);txt('سیو کریں',-20,4,f,NAVY);ctx.restore();
   // follow (left)
   ctx.save();ctx.translate(CX-170,y);ctx.scale(pulse,pulse);rr(-160,-50,320,100,50);ctx.fillStyle=GOLD;ctx.fill();txt('+',110,0,'800 60px Inter',NAVY,'center','ltr');txt('فالو کریں',-20,4,f,NAVY);ctx.restore();
-  if(S.handle){ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=8;txt(S.handle,CX,y-100,'800 40px Inter',WHITE,'center','ltr')}
+  ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=8;
+  if(S.handle)txt(S.handle,CX,y-100,'800 40px Inter',WHITE,'center','ltr');
+  if(S.site){ctx.shadowBlur=0;ctx.font='800 40px Inter';const sw=ctx.measureText(S.site).width+60;rr(CX-sw/2,y+80,sw,70,35);ctx.fillStyle='rgba(11,37,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();txt(S.site,CX,y+117,'800 40px Inter',GOLD,'center','ltr')}
   ctx.restore();
 }
 function drawCaption(now){
@@ -507,8 +509,8 @@ function loadScript(){
 
 // ---------- post caption ----------
 function postText(s){
-  const tags={intl:'#VisaUpdate #TravelNews #OverseasPakistanis',hotel:'#HotelTips #HotelSecrets #TravelHacks',pak:'#VisitPakistan #PakistanTourism #NorthernPakistan'};
-  return s.title+'\n\n'+s.hook+'\n'+['p1','p2','p3'].map((k,i)=>(i+1)+') '+s[k].replace(/^[^:]+:\s*/,'')).join('\n')+'\n\n'+s.tip+'\n\n'+(S.handle?'فالو کریں: '+S.handle+'\n':'')+'#پاکستانی_مسافر_کا_گائیڈ #PakistaniTraveler #Travel #Pakistan '+(tags[s.mix]||'')+' #Shorts #Reels #fyp';
+  const tags={intl:'#VisaUpdate #TravelNews #OverseasPakistanis',hotel:'#HotelTips #HotelSecrets #LahoreHotels #gorum',pak:'#VisitPakistan #PakistanTourism #NorthernPakistan'};
+  return s.title+'\n\n'+s.hook+'\n'+['p1','p2','p3'].map((k,i)=>(i+1)+') '+s[k].replace(/^[^:]+:\s*/,'')).join('\n')+'\n\n'+s.tip+'\n\n'+(S.handle?'فالو کریں: '+S.handle+'\n':'')+(S.site?'کمرہ بک کریں: '+S.site+'\n':'')+'#پاکستانی_مسافر_کا_گائیڈ #PakistaniTraveler #Travel #Pakistan '+(tags[s.mix]||'')+' #Shorts #Reels #fyp';
 }
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('کاپی ہو گیا')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('کاپی ہو گیا')}catch(e){}a.remove()})}
 
@@ -595,7 +597,7 @@ function imgSlot(s,i){
 async function shrink(f){const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const m=1600,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}
 
 // ---------- settings ----------
-function renderSet(){$('sQ').value=String(Q);$('sSpeed').value=S.speed;$('sFont').value=S.font;$('sAv').value=S.av;$('avv').textContent=S.av+' ms';$('sMirror').checked=!!S.mirror;$('sTrim').value=S.trim;$('sHandle').value=S.handle;$('sPexels').value=S.pexels;$('sUnsplash').value=S.unsplash}
+function renderSet(){$('sQ').value=String(Q);$('sSpeed').value=S.speed;$('sFont').value=S.font;$('sAv').value=S.av;$('avv').textContent=S.av+' ms';$('sMirror').checked=!!S.mirror;$('sTrim').value=S.trim;$('sHandle').value=S.handle;$('sSite').value=S.site||'';$('sPexels').value=S.pexels;$('sUnsplash').value=S.unsplash}
 $('sQ').onchange=()=>{setQ(parseFloat($('sQ').value));if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('camGate').style.display='grid';toast('کیمرہ دوبارہ آن کریں')}};
 $('sSpeed').onchange=()=>{S.speed=$('sSpeed').value;saveS()};
 $('sFont').onchange=()=>{S.font=$('sFont').value;saveS();(document.fonts?document.fonts.load(URF()).catch(()=>{}):Promise.resolve()).then(buildSegs)};
@@ -603,6 +605,7 @@ $('sAv').oninput=()=>{S.av=+$('sAv').value;$('avv').textContent=S.av+' ms';saveS
 $('sTrim').onchange=()=>{S.trim=$('sTrim').value;saveS()};
 $('sMirror').onchange=()=>{S.mirror=$('sMirror').checked;saveS()};
 $('sHandle').oninput=()=>{S.handle=$('sHandle').value.trim();saveS()};
+$('sSite').oninput=()=>{S.site=$('sSite').value.trim();saveS()};
 $('sPexels').oninput=()=>{S.pexels=$('sPexels').value.trim();saveS()};
 $('sUnsplash').oninput=()=>{S.unsplash=$('sUnsplash').value.trim();saveS()};
 $('bReset').onclick=()=>{if(!confirm('ہفتہ 1 کے اسکرپٹ اصل حالت میں واپس آ جائیں گے۔ ٹھیک ہے؟'))return;(window.WEEK1||[]).forEach(w=>{const i=LIB.findIndex(x=>x.id===w.id);if(i>=0)LIB[i]=clone(w);else LIB.push(clone(w))});saveLib();toast('واپس آ گئے ✓')};
