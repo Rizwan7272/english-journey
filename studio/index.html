@@ -176,7 +176,7 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
 </div></section>
 
 <div id="toast"></div>
-<script src="scripts.js?v=2"></script>
+<script src="scripts.js?v=3"></script>
 <script>
 (()=>{
 'use strict';
@@ -533,8 +533,8 @@ function renderWeek(){
 }
 function newScript(D){
   D=D||SCHED.find(x=>x.d===todayName)||SCHED[0];
-  const eng=D.cat==='ٹریول انگلش';const n=eng?['پہلا جملہ: ','دوسرا جملہ: ','تیسرا جملہ: ']:(D.cat==='سفر کی غلطیاں'?['پہلی غلطی: ','دوسری غلطی: ','تیسری غلطی: ']:(D.cat==='ہوٹل کے راز'?['پہلا راز: ','دوسرا راز: ','تیسرا راز: ']:['پہلی بات: ','دوسری بات: ','تیسری بات: ']));
-  const s={id:'s'+Date.now().toString(36),day:SCHED.indexOf(D)+1,dayName:D.d,date:'',cat:D.cat,mix:D.mix,title:'نیا عنوان',hook:'',p1:n[0],p2:n[1],p3:n[2],tip:'ہوٹل والے کا مشورہ: ',cta:'یہ ویڈیو سیو کریں، اور فالو کریں۔',img:['','',''],sources:[]};
+  const eng=D.cat==='ٹریول انگلش';const n=eng?['پہلا جملہ: ','دوسرا جملہ: ','اور تیسرا: ']:(D.cat==='سفر کی غلطیاں'?['پہلی غلطی، ','دوسری غلطی، ','تیسری غلطی، ']:['سب سے پہلے، ','دوسرا، ','اور تیسرا، ']);
+  const s={id:'s'+Date.now().toString(36),day:SCHED.indexOf(D)+1,dayName:D.d,date:'',cat:D.cat,mix:D.mix,title:'نیا عنوان',hook:'',p1:n[0],p2:n[1],p3:n[2],tip:'اور ہوٹل والے کا مشورہ: ',cta:'ویڈیو سیو کر لیں، اور فالو ضرور کریں!',img:['','',''],sources:[]};
   LIB.push(s);saveLib();curId=s.id;LS.set('cur',curId);return s;
 }
 
