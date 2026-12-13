@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Inter:wght@600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'JameelNoori';src:url('jameel.woff2') format('woff2');font-display:swap}
 :root{--navy:#0B2545;--navy2:#13315C;--blue:#1E5AA8;--gold:#D4AF37;--gold2:#F1D27A;--ink:#0B2545;--muted:#5B6B82;--bg:#F3F6FB;--line:#DCE4EF;--ok:#1E8E5A;--red:#D64545}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic','Inter',system-ui,sans-serif;font-size:16px}
@@ -40,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .muted{color:var(--muted);font-size:14px}
 label.f{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
 textarea,input[type=text],input[type=password],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff}
-textarea{min-height:64px;resize:vertical;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;line-height:2.1;font-size:17px}
+textarea{min-height:64px;resize:vertical;font-family:'JameelNoori','Noto Nastaliq Urdu','Noto Naskh Arabic',serif;line-height:2;font-size:20px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .p-intl{background:#E3EEFB;color:var(--blue)}.p-hotel{background:#FBF1D6;color:#8A6A00}.p-pak{background:#E2F4EA;color:var(--ok)}
@@ -55,13 +56,13 @@ body.recmode #faceGuide{display:none}
 #prompt{position:absolute;top:0;left:0;right:0;padding:8px 10px 10px;background:linear-gradient(rgba(6,21,43,.92),rgba(6,21,43,.7));color:#fff;pointer-events:none;display:none}
 body.recmode #prompt,body.preview #prompt{display:block}
 #pLbl{color:var(--gold2);font-size:12px;font-weight:700}
-#pTxt{font-family:'Noto Nastaliq Urdu',serif;font-size:clamp(17px,4.6vw,24px);line-height:2.15}
+#pTxt{font-family:'JameelNoori','Noto Nastaliq Urdu',serif;font-size:clamp(17px,4.6vw,24px);line-height:2.15}
 #pTxt b{background:var(--gold);color:var(--navy);border-radius:6px;padding:0 4px}
 #pTxt i{font-style:normal;opacity:.55}
 #pNext{font-size:12px;opacity:.6;font-family:'Noto Nastaliq Urdu',serif;line-height:2}
 #count{position:absolute;inset:0;display:none;place-items:center;font:800 120px Inter;color:var(--gold);background:rgba(6,21,43,.35)}
 #camGate{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1E5AA8,#0B2545 70%);color:#fff;text-align:center;padding:20px}
-#camGate .gl{font-family:'Noto Nastaliq Urdu',serif;font-size:22px;line-height:2.2;color:var(--gold2);margin-bottom:14px}
+#camGate .gl{font-family:'JameelNoori','Noto Nastaliq Urdu',serif;font-size:22px;line-height:2.2;color:var(--gold2);margin-bottom:14px}
 #camGate p{font-size:14px;opacity:.85;line-height:1.8}
 #dock{max-width:560px;margin:0 auto;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);color:#fff}
 #dockTop{display:flex;justify-content:space-between;gap:8px;font-size:14px;align-items:center}
@@ -157,7 +158,7 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
     <label class="f">کوالٹی (9:16)</label><select id="sQ"><option value="1">1080p (1080×1920) — ہر فون پر رواں</option><option value="1.3333">2K (1440×2560)</option><option value="2">4K (2160×3840) — نئے iPhone / Mac</option></select>
     <p class="muted">اگر فون تیز نہ چل سکے تو اسٹوڈیو خود کوالٹی کم کر دیتا ہے تاکہ ویڈیو نہ اٹکے۔</p>
     <label class="f">بولنے کی رفتار</label><select id="sSpeed"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select>
-    <label class="f">کیپشن کا خط</label><select id="sFont"><option value="nastaliq">نستعلیق</option><option value="naskh">نسخ (زیادہ موٹا، جلد پڑھا جاتا ہے)</option></select>
+    <label class="f">کیپشن کا خط</label><select id="sFont"><option value="jameel">جمیل نوری نستعلیق</option><option value="nastaliq">نوٹو نستعلیق</option><option value="naskh">نسخ (زیادہ موٹا، جلد پڑھا جاتا ہے)</option></select>
     <label class="f">آواز اور ہونٹ ملانا: <span id="avv"></span></label><input type="range" id="sAv" min="0" max="400" step="20" style="width:100%">
     <p class="muted">اگر آواز ہونٹوں سے پہلے آئے تو یہ نمبر بڑھائیں، بعد میں آئے تو کم کریں۔</p>
     <label class="row" style="margin-top:8px"><input type="checkbox" id="sMirror"> کیمرہ آئینے کی طرح الٹا دکھائیں</label>
@@ -203,7 +204,7 @@ const todayName=JSDAY[new Date().getDay()];
 let curId=LS.get('cur',null);
 if(!LIB.find(s=>s.id===curId)){const t=[...LIB].reverse().find(s=>s.dayName===todayName);curId=(t||LIB[0]||{}).id;}
 const cur=()=>LIB.find(s=>s.id===curId)||LIB[0];
-const S=Object.assign({handle:'',speed:'mid',font:'nastaliq',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
+const S=Object.assign({handle:'',speed:'mid',font:'jameel',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
 const saveS=()=>LS.set('set',S);
 
 // ---------- tabs ----------
@@ -223,7 +224,7 @@ const NAVY='#0B2545',GOLD='#D4AF37',WHITE='#ffffff';
 const cv=$('cv'),ctx=cv.getContext('2d');
 let Q=parseFloat(LS.get('q',1))||1;
 function setQ(q){Q=q;cv.width=Math.round(W*q);cv.height=Math.round(H*q);LS.set('q',q);$('sQ').value=String(q)}
-const URF=()=>S.font==='naskh'?'700 60px "Noto Naskh Arabic"':'700 54px "Noto Nastaliq Urdu"';
+const URF=()=>S.font==='naskh'?'700 60px "Noto Naskh Arabic"':(S.font==='jameel'?'68px "JameelNoori", "Noto Nastaliq Urdu"':'700 54px "Noto Nastaliq Urdu"');
 const LATF='800 52px Inter';
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
@@ -313,7 +314,7 @@ function drawProgress(){
 }
 function drawHeadline(s,now){
   const a=si===0?1:Math.max(0,1-(now-segAt)/400);if(a<=0||!s.title)return;
-  ctx.save();ctx.globalAlpha=a;const f='700 46px "Noto Nastaliq Urdu"';ctx.font=f;
+  ctx.save();ctx.globalAlpha=a;const f=S.font==='jameel'?'60px "JameelNoori", "Noto Nastaliq Urdu"':'700 46px "Noto Nastaliq Urdu"';ctx.font=f;
   let t=s.title;while(ctx.measureText(t).width>820&&t.length>4)t=t.slice(0,-2);if(t!==s.title)t+='…';
   const w=ctx.measureText(t).width+60,y=290;
   rr(CX-w/2,y-52,w,104,22);ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
@@ -369,7 +370,7 @@ function drawCaption(now){
   ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=18;rr(CX-bw/2,y-bh/2,bw,bh,30);ctx.fillStyle='rgba(11,37,69,.86)';ctx.fill();ctx.restore();
   ctx.fillStyle=GOLD;ctx.fillRect(CX-bw/2+30,y+bh/2-6,bw-60,6);
   const nas=S.font!=='naskh';
-  const drawW=(i,x)=>{const w=g.words[i],lat=isLat(w),ww=g.ws[i],f=lat?LATF:URF();const yy=y+(lat?2:(nas?12:6));
+  const drawW=(i,x)=>{const w=g.words[i],lat=isLat(w),ww=g.ws[i],f=lat?LATF:URF();const yy=y+(lat?2:(S.font==='jameel'?6:(nas?12:6)));
     ctx.textBaseline='middle';
     if(i===ptr&&!ending){const sc=1+0.08*Math.max(0,1-(now-ptrAt)/160);ctx.save();ctx.translate(x+ww/2,y);ctx.scale(sc,sc);rr(-ww/2-12,-48,ww+24,96,18);ctx.fillStyle=GOLD;ctx.fill();ctx.restore();
       ctx.save();ctx.translate(x+ww/2,y);ctx.scale(sc,sc);ctx.font=f;ctx.fillStyle=NAVY;ctx.textAlign='center';ctx.direction=lat?'ltr':'rtl';ctx.fillText(w,0,yy-y);ctx.restore();}
@@ -590,7 +591,7 @@ $('bReset').onclick=()=>{if(!confirm('ہفتہ 1 کے اسکرپٹ اصل حال
 
 // ---------- boot ----------
 setQ(Q);renderSet();buildChips();loadScript();
-if(document.fonts){Promise.all(['700 54px "Noto Nastaliq Urdu"','700 46px "Noto Nastaliq Urdu"','700 60px "Noto Naskh Arabic"','700 34px "Noto Naskh Arabic"','800 52px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>buildSegs())}
+if(document.fonts){Promise.all(['68px "JameelNoori"','700 54px "Noto Nastaliq Urdu"','700 46px "Noto Nastaliq Urdu"','700 60px "Noto Naskh Arabic"','700 34px "Noto Naskh Arabic"','800 52px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>buildSegs())}
 requestAnimationFrame(frame);
 document.addEventListener('keydown',e=>{if(document.querySelector('#vStudio.on')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bRec').click()}else if(e.key==='ArrowLeft'&&recording)nextSeg(false);else if(e.key==='Escape')finish()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
