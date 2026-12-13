@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .muted{color:var(--muted);font-size:14px}
 label.f{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
 textarea,input[type=text],input[type=password],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff}
-textarea{min-height:64px;resize:vertical;font-family:'JameelNoori','Noto Nastaliq Urdu','Noto Naskh Arabic',serif;line-height:2;font-size:20px}
+textarea{min-height:64px;resize:vertical;font-family:'Noto Naskh Arabic',serif;line-height:1.8;font-size:18px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .p-intl{background:#E3EEFB;color:var(--blue)}.p-hotel{background:#FBF1D6;color:#8A6A00}.p-pak{background:#E2F4EA;color:var(--ok)}
@@ -56,10 +56,11 @@ body.recmode #faceGuide{display:none}
 #prompt{position:absolute;top:0;left:0;right:0;padding:8px 10px 10px;background:linear-gradient(rgba(6,21,43,.92),rgba(6,21,43,.7));color:#fff;pointer-events:none;display:none}
 body.recmode #prompt,body.preview #prompt{display:block}
 #pLbl{color:var(--gold2);font-size:12px;font-weight:700}
-#pTxt{font-family:'JameelNoori','Noto Nastaliq Urdu',serif;font-size:clamp(17px,4.6vw,24px);line-height:2.15}
+#pTxt{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:clamp(19px,5vw,26px);line-height:1.9}
 #pTxt b{background:var(--gold);color:var(--navy);border-radius:6px;padding:0 4px}
 #pTxt i{font-style:normal;opacity:.55}
-#pNext{font-size:12px;opacity:.6;font-family:'Noto Nastaliq Urdu',serif;line-height:2}
+#pNext{font-size:13px;opacity:.65;line-height:1.8}
+@media (min-width:900px){#prompt{position:fixed;top:130px;right:24px;width:calc(50vw - min(50vw,calc((100dvh - 250px)*9/32)) - 48px);max-width:560px;border-radius:18px;background:#0B2545;border:2px solid var(--gold);padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.4)}body.recmode #prompt{top:40px}#pTxt{font-size:34px;line-height:1.8}#pLbl{font-size:16px}#pNext{font-size:17px}}
 #count{position:absolute;inset:0;display:none;place-items:center;font:800 120px Inter;color:var(--gold);background:rgba(6,21,43,.35)}
 #camGate{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1E5AA8,#0B2545 70%);color:#fff;text-align:center;padding:20px}
 #camGate .gl{font-family:'JameelNoori','Noto Nastaliq Urdu',serif;font-size:22px;line-height:2.2;color:var(--gold2);margin-bottom:14px}
@@ -158,9 +159,10 @@ body.recmode #stage{width:min(100vw,calc((100dvh - 150px)*9/16))}
     <label class="f">کوالٹی (9:16)</label><select id="sQ"><option value="1">1080p (1080×1920) — ہر فون پر رواں</option><option value="1.3333">2K (1440×2560)</option><option value="2">4K (2160×3840) — نئے iPhone / Mac</option></select>
     <p class="muted">اگر فون تیز نہ چل سکے تو اسٹوڈیو خود کوالٹی کم کر دیتا ہے تاکہ ویڈیو نہ اٹکے۔</p>
     <label class="f">بولنے کی رفتار</label><select id="sSpeed"><option value="fast">تیز</option><option value="mid">درمیانی</option><option value="slow">آہستہ</option></select>
-    <label class="f">کیپشن کا خط</label><select id="sFont"><option value="jameel">جمیل نوری نستعلیق</option><option value="nastaliq">نوٹو نستعلیق</option><option value="naskh">نسخ (زیادہ موٹا، جلد پڑھا جاتا ہے)</option></select>
+    <label class="f">کیپشن کا خط</label><select id="sFont"><option value="naskh">صاف موٹا خط (سب سے آسان)</option><option value="nastaliq">نستعلیق</option><option value="jameel">جمیل نوری کشیدہ</option></select>
     <label class="f">آواز اور ہونٹ ملانا: <span id="avv"></span></label><input type="range" id="sAv" min="0" max="400" step="20" style="width:100%">
     <p class="muted">اگر آواز ہونٹوں سے پہلے آئے تو یہ نمبر بڑھائیں، بعد میں آئے تو کم کریں۔</p>
+    <label class="f">رُکنے اور سانس لینے کی جگہیں خود کاٹیں (CapCut کی طرح)</label><select id="sTrim"><option value="0.35">تیز کٹ (0.35 سیکنڈ سے لمبی خاموشی)</option><option value="0.5">عام (0.5 سیکنڈ)</option><option value="0.8">ہلکی (0.8 سیکنڈ)</option><option value="off">بند</option></select>
     <label class="row" style="margin-top:8px"><input type="checkbox" id="sMirror"> کیمرہ آئینے کی طرح الٹا دکھائیں</label>
     <p class="muted">چہرے پر کوئی فلٹر، بیوٹی یا رنگ نہیں لگتا۔ کیمرے کی اصل تصویر ریکارڈ ہوتی ہے۔</p>
   </div>
@@ -197,6 +199,7 @@ const CHIPN={hook:'ہُک',p1:'1',p2:'2',p3:'3',tip:'مشورہ',cta:'آخر'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let LIB=LS.get('lib',null);
 if(!Array.isArray(LIB)){LIB=clone(window.WEEK1||[]);}
+if(LS.get('w1v',1)!==(window.WEEK1_V||1)){(window.WEEK1||[]).forEach(s=>{const i=LIB.findIndex(x=>x.id===s.id);if(i>=0)LIB[i]=clone(s)});LS.set('w1v',window.WEEK1_V||1)}
 (window.WEEK1||[]).forEach(s=>{if(!LIB.find(x=>x.id===s.id))LIB.push(clone(s))});
 const saveLib=()=>LS.set('lib',LIB);saveLib();
 let DONE=LS.get('done',{});
@@ -204,7 +207,8 @@ const todayName=JSDAY[new Date().getDay()];
 let curId=LS.get('cur',null);
 if(!LIB.find(s=>s.id===curId)){const t=[...LIB].reverse().find(s=>s.dayName===todayName);curId=(t||LIB[0]||{}).id;}
 const cur=()=>LIB.find(s=>s.id===curId)||LIB[0];
-const S=Object.assign({handle:'',speed:'mid',font:'jameel',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
+const S=Object.assign({handle:'',speed:'mid',font:'naskh',trim:'0.5',mirror:false,av:120,pexels:'',unsplash:''},LS.get('set',{}));
+if(LS.get('fontv',0)<2){if(S.font==='jameel'||S.font==='nastaliq')S.font='naskh';LS.set('fontv',2)}
 const saveS=()=>LS.set('set',S);
 
 // ---------- tabs ----------
@@ -224,7 +228,7 @@ const NAVY='#0B2545',GOLD='#D4AF37',WHITE='#ffffff';
 const cv=$('cv'),ctx=cv.getContext('2d');
 let Q=parseFloat(LS.get('q',1))||1;
 function setQ(q){Q=q;cv.width=Math.round(W*q);cv.height=Math.round(H*q);LS.set('q',q);$('sQ').value=String(q)}
-const URF=()=>S.font==='naskh'?'700 60px "Noto Naskh Arabic"':(S.font==='jameel'?'68px "JameelNoori", "Noto Nastaliq Urdu"':'700 54px "Noto Nastaliq Urdu"');
+const URF=()=>S.font==='naskh'?'700 66px "Noto Naskh Arabic"':(S.font==='jameel'?'68px "JameelNoori", "Noto Nastaliq Urdu"':'700 54px "Noto Nastaliq Urdu"');
 const LATF='800 52px Inter';
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
@@ -241,11 +245,18 @@ function buildSegs(){
     if(c.length)pages.push(c);g.pages=pages;});
   ctx.restore();
 }
-// images for p1..p3
+// images for p1..p3 — free, copyright-free photos (CC0 / public domain) from Openverse, no key needed
+async function ovSearch(q,n){const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&license=cc0,pdm&aspect_ratio=wide&mature=false&page_size='+(n||12));const j=await r.json();
+  return (j.results||[]).map(p=>({thumb:p.thumbnail,full:p.thumbnail,credit:p.creator||'',source:'free',link:p.foreign_landing_url}))}
+async function autoImg(s,i){const q=(s.img&&s.img[i])||'';if(!q)return null;
+  try{for(const p of await ovSearch(q,6)){const b=await (await fetch(p.full)).blob();if(b.size>15000&&/image/.test(b.type)){const rec={blob:b,credit:p.credit,source:'free',link:p.link};await DB.put(s.id+'_'+i,rec);return rec}}}catch(e){}return null}
+const credOf=r=>(r.source==='own'||r.source==='free')?'':('تصویر: '+r.credit+' / '+r.source);
 let IMGS=[null,null,null];
 async function loadImgs(){
   const s=cur();IMGS=[null,null,null];
-  for(let i=0;i<3;i++){const r=await DB.get(s.id+'_'+i);if(r&&r.blob){try{const url=URL.createObjectURL(r.blob);const im=new Image();im.src=url;await im.decode();IMGS[i]={im,credit:r.source==='own'?'':('تصویر: '+r.credit+' / '+r.source)}}catch(e){}}}
+  await Promise.all([0,1,2].map(async i=>{let r=await DB.get(s.id+'_'+i);if(!r){if(!recording)$('status').textContent='تصویریں لا رہا ہوں…';r=await autoImg(s,i)}
+    if(r&&r.blob&&cur().id===s.id){try{const url=URL.createObjectURL(r.blob);const im=new Image();im.src=url;await im.decode();IMGS[i]={im,credit:credOf(r)}}catch(e){}}}));
+  if(!recording&&!stream)$('status').textContent=IMGS.filter(Boolean).length+'/3 تصویریں تیار';
 }
 
 // ---------- state ----------
@@ -253,7 +264,7 @@ let stream=null,video=document.createElement('video');video.muted=true;video.pla
 video.style.cssText='position:fixed;width:4px;height:4px;left:0;top:0;opacity:0.01;pointer-events:none;z-index:-1';document.body.appendChild(video);
 let ac=null,an=null,abuf=null,level=0,noise=0.008,silent=0,lastT=performance.now(),voiceOK=false;
 let recording=false,rec=null,chunks=[],capTrack=null,lastFile=null,lastUrl=null;
-let si=0,ptr=-1,segSpoke=0,segT=0,rate=1,ptrAt=0,segAt=performance.now(),prevImg=null,ending=0,previewSeg=0;
+let pausedAt=0,cuts=0,si=0,ptr=-1,segSpoke=0,segT=0,rate=1,ptrAt=0,segAt=performance.now(),prevImg=null,ending=0,previewSeg=0;
 const touch=matchMedia('(pointer:coarse)').matches;
 
 function listen(dt){
@@ -314,7 +325,7 @@ function drawProgress(){
 }
 function drawHeadline(s,now){
   const a=si===0?1:Math.max(0,1-(now-segAt)/400);if(a<=0||!s.title)return;
-  ctx.save();ctx.globalAlpha=a;const f=S.font==='jameel'?'60px "JameelNoori", "Noto Nastaliq Urdu"':'700 46px "Noto Nastaliq Urdu"';ctx.font=f;
+  ctx.save();ctx.globalAlpha=a;const f=S.font==='jameel'?'60px "JameelNoori", "Noto Nastaliq Urdu"':(S.font==='naskh'?'700 48px "Noto Naskh Arabic"':'700 46px "Noto Nastaliq Urdu"');ctx.font=f;
   let t=s.title;while(ctx.measureText(t).width>820&&t.length>4)t=t.slice(0,-2);if(t!==s.title)t+='…';
   const w=ctx.measureText(t).width+60,y=290;
   rr(CX-w/2,y-52,w,104,22);ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
@@ -398,7 +409,10 @@ function frame(){
     drawCaption(now);
   }
   drawMs=drawMs*0.9+(performance.now()-ds)*0.1;
-  if(capTrack&&recording)capTrack.requestFrame();
+  if(recording&&rec&&!ending&&S.trim!=='off'&&voiceOK){const T=parseFloat(S.trim)*1000;
+    if(rec.state==='recording'&&silent>T){try{rec.pause();pausedAt=now}catch(e){}}
+    else if(rec.state==='paused'&&silent===0){try{rec.resume();if(segAt>pausedAt)segAt=now;if(prevImg&&prevImg.at>pausedAt)prevImg.at=now;cuts++}catch(e){}}}
+  if(capTrack&&recording&&(!rec||rec.state==='recording'))capTrack.requestFrame();
   if(recording&&ending&&now-ending>700){finish()}
   sched();
 }
@@ -456,7 +470,7 @@ function startRec(){
   const type=pickType(),bps=Q>=2?35000000:(Q>1?18000000:12000000);chunks=[];
   try{rec=new MediaRecorder(out,type?{mimeType:type,videoBitsPerSecond:bps,audioBitsPerSecond:160000}:{})}catch(e){rec=new MediaRecorder(out)}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onstop=save;
-  rec.start(1000);recording=true;startSeg(0);
+  rec.start(1000);recording=true;cuts=0;startSeg(0);
   $('status').textContent='● ریکارڈنگ جاری ہے';$('status').classList.add('rec');$('bStop').disabled=false;
 }
 function finish(){if(!recording)return;recording=false;try{rec.stop()}catch(e){save()}}
@@ -470,7 +484,7 @@ function save(){
   const name='PMG_'+s.id+'_'+ds+'.'+ext;lastFile=new File([blob],name,{type});
   if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);$('rv').src=lastUrl;
   $('result').style.display='block';$('bShare').style.display=(navigator.canShare&&navigator.canShare({files:[lastFile]}))?'':'none';
-  $('resMsg').textContent=touch?'"محفوظ / شیئر کریں" دبا کر Save Video چنیں، یا سیدھا TikTok/Instagram چنیں۔':'ویڈیو تیار ہے: '+name;
+  $('resMsg').textContent=(cuts?'خاموشی کے '+cuts+' حصے خود کاٹ دیے۔ ':'')+(touch?'"محفوظ / شیئر کریں" دبا کر Save Video چنیں، یا سیدھا TikTok/Instagram چنیں۔':'ویڈیو تیار ہے: '+name);
   DONE[s.id]=Date.now();LS.set('done',DONE);$('status').textContent='ریکارڈنگ مکمل ✓';
   si=0;ptr=-1;ending=0;showPrompt();
   if(!touch)$('bDl').click();
@@ -554,10 +568,10 @@ $('bDel').onclick=()=>{if(LIB.length<2)return;if(!confirm('یہ اسکرپٹ ح�
 $('bUse').onclick=()=>{LS.set('cur',curId);show('vStudio')};
 function imgSlot(s,i){
   const key=s.id+'_'+i,w=document.createElement('div');
-  w.innerHTML='<div class="imgslot"><div class="thumb">تصویر نہیں</div><div style="flex:1;min-width:180px"><div class="row"><input type="text" class="q" dir="ltr" placeholder="search words"></div><div class="row" style="margin-top:6px"><button class="btn sm px">Pexels</button><button class="btn sm us">Unsplash</button><label class="btn sm line">اپنی تصویر<input type="file" accept="image/*" hidden></label><button class="btn sm line rm">ہٹائیں</button></div><div class="cr muted"></div></div></div><div class="res"></div>';
+  w.innerHTML='<div class="imgslot"><div class="thumb">تصویر نہیں</div><div style="flex:1;min-width:180px"><div class="row"><input type="text" class="q" dir="ltr" placeholder="English word: hotel, passport, snow"></div><div class="row" style="margin-top:6px"><button class="btn gold sm fr">مفت تصویر</button><button class="btn sm px">Pexels</button><button class="btn sm us">Unsplash</button><label class="btn sm line">اپنی تصویر<input type="file" accept="image/*" hidden></label><button class="btn sm line rm">ہٹائیں</button></div><div class="cr muted"></div></div></div><div class="res"></div>';
   const th=w.querySelector('.thumb'),q=w.querySelector('.q'),res=w.querySelector('.res'),cr=w.querySelector('.cr');
   q.value=(s.img&&s.img[i])||'';q.oninput=()=>{s.img=s.img||['','',''];s.img[i]=q.value;saveLib()};
-  const refresh=async()=>{const r=await DB.get(key);if(r&&r.blob){const u=URL.createObjectURL(r.blob);th.style.backgroundImage='url("'+u+'")';th.textContent='';cr.textContent=r.source==='own'?'اپنی تصویر':('تصویر: '+r.credit+' / '+r.source)}else{th.style.backgroundImage='';th.textContent='تصویر نہیں';cr.textContent=''}};refresh();
+  const refresh=async()=>{const r=await DB.get(key);if(r&&r.blob){const u=URL.createObjectURL(r.blob);th.style.backgroundImage='url("'+u+'")';th.textContent='';cr.textContent=r.source==='own'?'اپنی تصویر':(r.source==='free'?'مفت تصویر (کاپی رائٹ سے پاک)':('تصویر: '+r.credit+' / '+r.source))}else{th.style.backgroundImage='';th.textContent='تصویر نہیں';cr.textContent=''}};refresh();
   const choose=async(p)=>{try{toast('تصویر لے رہا ہوں…');const b=await (await fetch(p.full)).blob();await DB.put(key,{blob:b,credit:p.credit,source:p.source,link:p.link});
       if(p.dl&&S.unsplash)fetch(p.dl+(p.dl.includes('?')?'&':'?')+'client_id='+encodeURIComponent(S.unsplash)).catch(()=>{});
       res.textContent='';refresh();toast('تصویر لگ گئی ✓')}catch(e){toast('تصویر نہیں آ سکی، دوسری چنیں')}};
@@ -570,6 +584,7 @@ function imgSlot(s,i){
       if(!list.length){res.textContent='کوئی تصویر نہیں ملی، انگریزی کے دوسرے الفاظ آزمائیں';return}
       list.forEach(p=>{const im=document.createElement('img');im.src=p.thumb;im.alt=p.credit;im.loading='lazy';im.onclick=()=>choose(p);res.appendChild(im)});
     }catch(e){res.textContent='تلاش نہیں ہو سکی۔ key اور انٹرنیٹ چیک کریں۔'}};
+  w.querySelector('.fr').onclick=async()=>{res.textContent='ڈھونڈ رہا ہوں…';try{const L=await ovSearch(q.value.trim()||'travel',18);res.textContent=L.length?'':'کچھ نہیں ملا، انگریزی کا کوئی اور لفظ لکھیں';L.forEach(p=>{const im=document.createElement('img');im.src=p.thumb;im.loading='lazy';im.onclick=()=>choose(p);res.appendChild(im)})}catch(e){res.textContent='تلاش نہیں ہو سکی، انٹرنیٹ چیک کریں'}};
   w.querySelector('.px').onclick=()=>search('pexels');w.querySelector('.us').onclick=()=>search('unsplash');
   w.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await shrink(f);await DB.put(key,{blob:b,credit:'',source:'own'});refresh();toast('تصویر لگ گئی ✓')}catch(err){toast('یہ تصویر نہیں کھلی')}};
   w.querySelector('.rm').onclick=async()=>{await DB.del(key);refresh()};
@@ -578,11 +593,12 @@ function imgSlot(s,i){
 async function shrink(f){const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const m=1600,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}
 
 // ---------- settings ----------
-function renderSet(){$('sQ').value=String(Q);$('sSpeed').value=S.speed;$('sFont').value=S.font;$('sAv').value=S.av;$('avv').textContent=S.av+' ms';$('sMirror').checked=!!S.mirror;$('sHandle').value=S.handle;$('sPexels').value=S.pexels;$('sUnsplash').value=S.unsplash}
+function renderSet(){$('sQ').value=String(Q);$('sSpeed').value=S.speed;$('sFont').value=S.font;$('sAv').value=S.av;$('avv').textContent=S.av+' ms';$('sMirror').checked=!!S.mirror;$('sTrim').value=S.trim;$('sHandle').value=S.handle;$('sPexels').value=S.pexels;$('sUnsplash').value=S.unsplash}
 $('sQ').onchange=()=>{setQ(parseFloat($('sQ').value));if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('camGate').style.display='grid';toast('کیمرہ دوبارہ آن کریں')}};
 $('sSpeed').onchange=()=>{S.speed=$('sSpeed').value;saveS()};
-$('sFont').onchange=()=>{S.font=$('sFont').value;saveS();buildSegs()};
+$('sFont').onchange=()=>{S.font=$('sFont').value;saveS();(document.fonts?document.fonts.load(URF()).catch(()=>{}):Promise.resolve()).then(buildSegs)};
 $('sAv').oninput=()=>{S.av=+$('sAv').value;$('avv').textContent=S.av+' ms';saveS()};
+$('sTrim').onchange=()=>{S.trim=$('sTrim').value;saveS()};
 $('sMirror').onchange=()=>{S.mirror=$('sMirror').checked;saveS()};
 $('sHandle').oninput=()=>{S.handle=$('sHandle').value.trim();saveS()};
 $('sPexels').oninput=()=>{S.pexels=$('sPexels').value.trim();saveS()};
@@ -591,7 +607,7 @@ $('bReset').onclick=()=>{if(!confirm('ہفتہ 1 کے اسکرپٹ اصل حال
 
 // ---------- boot ----------
 setQ(Q);renderSet();buildChips();loadScript();
-if(document.fonts){Promise.all(['68px "JameelNoori"','700 54px "Noto Nastaliq Urdu"','700 46px "Noto Nastaliq Urdu"','700 60px "Noto Naskh Arabic"','700 34px "Noto Naskh Arabic"','800 52px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>buildSegs())}
+if(document.fonts){Promise.all([...(S.font==='jameel'?['68px "JameelNoori"']:[]),'700 54px "Noto Nastaliq Urdu"','700 46px "Noto Nastaliq Urdu"','700 60px "Noto Naskh Arabic"','700 34px "Noto Naskh Arabic"','800 52px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>buildSegs())}
 requestAnimationFrame(frame);
 document.addEventListener('keydown',e=>{if(document.querySelector('#vStudio.on')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bRec').click()}else if(e.key==='ArrowLeft'&&recording)nextSeg(false);else if(e.key==='Escape')finish()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
